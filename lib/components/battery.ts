@@ -1,33 +1,45 @@
 import { voltage } from "circuit-json"
-import { z } from "zod"
+import { createConnectionsProp } from "lib/common/connectionsProp"
 import {
+  type CommonComponentProps,
   commonComponentProps,
   lrPolarPins,
-  type CommonComponentProps,
 } from "lib/common/layout"
 import {
-  schematicOrientation,
   type SchematicOrientation,
+  schematicOrientation,
 } from "lib/common/schematicOrientation"
-import { createConnectionsProp } from "lib/common/connectionsProp"
-import type { Connections } from "lib/utility-types/connections-and-selectors"
 import { expectTypesMatch } from "lib/typecheck"
+import type { Connections } from "lib/utility-types/connections-and-selectors"
+import { z } from "zod"
 
 /** @deprecated use battery_capacity from circuit-json when circuit-json is updated */
+const batteryCapacityPattern =
+  /^\s*([+-]?(?:\d+(?:\.\d*)?|\.\d+))\s*(mAh|Ah)?\s*$/
+
 const capacity = z
-  .number()
-  .or(z.string().endsWith("mAh"))
-  .transform((v) => {
-    if (typeof v === "string") {
-      const valString = v.replace("mAh", "")
-      const num = Number.parseFloat(valString)
-      if (Number.isNaN(num)) {
-        throw new Error("Invalid capacity")
-      }
-      return num
+  .union([z.number(), z.string()])
+  .transform((val, ctx) => {
+    if (typeof val === "number") return val
+    const match = batteryCapacityPattern.exec(val)
+    if (!match) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message:
+          'Expected battery capacity as a positive number in mAh or a string such as "500mAh" or "2Ah"',
+      })
+      return z.NEVER
     }
-    return v
+    const [, magnitude, unit] = match
+    const numericCapacity = Number(magnitude)
+    return unit === "Ah" ? numericCapacity * 1000 : numericCapacity
   })
+  .pipe(
+    z
+      .number()
+      .finite("Battery capacity must be finite")
+      .positive("Battery capacity must be positive"),
+  )
   .describe("Battery capacity in mAh")
 
 export const batteryPins = lrPolarPins

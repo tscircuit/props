@@ -4495,6 +4495,12 @@ pcbLayoutProps.omit({ pcbRotation: true }).extend({
     warningOnly: z.boolean().optional(),
     allowTraces: z.boolean().optional(),
     allowPlacements: z.boolean().optional(),
+    allowCopperPour: z
+      .boolean()
+      .optional()
+      .describe(
+        "Allow copper pours inside the keepout without exclusions or diagnostics.",
+      ),
     excludeRefs: z
       .array(z.string())
       .optional()
@@ -4511,6 +4517,12 @@ pcbLayoutProps.omit({ pcbRotation: true }).extend({
     warningOnly: z.boolean().optional(),
     allowTraces: z.boolean().optional(),
     allowPlacements: z.boolean().optional(),
+    allowCopperPour: z
+      .boolean()
+      .optional()
+      .describe(
+        "Allow copper pours inside the keepout without exclusions or diagnostics.",
+      ),
     excludeRefs: z
       .array(z.string())
       .optional()

@@ -3,17 +3,17 @@ import {
   commonComponentProps,
   lrPolarPins,
 } from "lib/common/layout"
-import { z } from "zod"
-import { expectTypesMatch } from "lib/typecheck"
 import {
-  schematicOrientation,
   type SchematicOrientation,
+  schematicOrientation,
 } from "lib/common/schematicOrientation"
 import { schematicPinLabel } from "lib/common/schematicPinLabel"
+import { expectTypesMatch } from "lib/typecheck"
+import { z } from "zod"
 
 import {
-  schematicSymbolSize,
   type SchematicSymbolSize,
+  schematicSymbolSize,
 } from "lib/common/schematicSize"
 
 export const diodePins = lrPolarPins
@@ -45,19 +45,20 @@ export const diodePinLabelsProp = z.record(
     .or(z.array(schematicPinLabel)),
 )
 
-const diodeVariant = z.enum([
+const diodeVariants = [
   "standard",
   "schottky",
   "zener",
   "avalanche",
   "photo",
   "tvs",
-])
+] as const
+const diodeVariant = z.enum(diodeVariants)
 
 export const diodeProps = commonComponentProps
   .extend({
     connections: connectionsProp.optional(),
-    variant: diodeVariant.optional().default("standard"),
+    variant: diodeVariant.optional(),
     standard: z.boolean().optional(),
     schottky: z.boolean().optional(),
     zener: z.boolean().optional(),
@@ -69,68 +70,52 @@ export const diodeProps = commonComponentProps
     pinLabels: diodePinLabelsProp.optional(),
   })
   .superRefine((data, ctx) => {
-    // Check if multiple boolean flags are set directly
-    const enabledFlags = [
-      data.standard,
-      data.schottky,
-      data.zener,
-      data.avalanche,
-      data.photo,
-      data.tvs,
-    ].filter(Boolean).length
+    const enabledFlags = diodeVariants.filter((v) => data[v] === true)
 
-    if (enabledFlags > 1) {
+    if (enabledFlags.length > 1) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
         message: "Exactly one diode variant must be enabled",
         path: [],
       })
-      return z.INVALID
+      return
+    }
+
+    const activeFlag = enabledFlags[0]
+    if (
+      data.variant !== undefined &&
+      activeFlag !== undefined &&
+      data.variant !== activeFlag
+    ) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: `Conflicting diode variant "${data.variant}" and "${activeFlag}" flag`,
+        path: ["variant"],
+      })
+      return
+    }
+
+    if (data.variant !== undefined && data[data.variant] === false) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: `Diode variant "${data.variant}" cannot have ${data.variant}=false`,
+        path: [data.variant],
+      })
     }
   })
   .transform((data) => {
-    // Set all variant flags to false initially
-    const result = {
+    const activeFlag = diodeVariants.find((v) => data[v] === true)
+    const variant = activeFlag ?? data.variant ?? "standard"
+    return {
       ...data,
-      standard: false,
-      schottky: false,
-      zener: false,
-      avalanche: false,
-      photo: false,
-      tvs: false,
+      variant,
+      standard: variant === "standard",
+      schottky: variant === "schottky",
+      zener: variant === "zener",
+      avalanche: variant === "avalanche",
+      photo: variant === "photo",
+      tvs: variant === "tvs",
     }
-
-    if (data.standard) result.standard = true
-    else if (data.schottky) result.schottky = true
-    else if (data.zener) result.zener = true
-    else if (data.photo) result.photo = true
-    else if (data.tvs) result.tvs = true
-    else {
-      switch (data.variant) {
-        case "standard":
-          result.standard = true
-          break
-        case "schottky":
-          result.schottky = true
-          break
-        case "zener":
-          result.zener = true
-          break
-        case "avalanche":
-          result.avalanche = true
-          break
-        case "photo":
-          result.photo = true
-          break
-        case "tvs":
-          result.tvs = true
-          break
-        default:
-          result.standard = true
-      }
-    }
-
-    return result
   })
 
 export interface DiodeProps<PinLabel extends string = string>

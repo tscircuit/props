@@ -3012,9 +3012,24 @@ export const differentialPairProps = z
 ### diode
 
 ```typescript
+export const diodePinLabelsProp = z.record(
+  z.enum(diodePins),
+  schematicPinLabel
+    .or(z.array(schematicPinLabel).readonly())
+    .or(z.array(schematicPinLabel)),
+)
+
+const diodeVariants = [
+  "standard",
+  "schottky",
+  "zener",
+  "avalanche",
+  "photo",
+  "tvs",
+] as const
 .extend({
     connections: connectionsProp.optional(),
-    variant: diodeVariant.optional().default("standard"),
+    variant: diodeVariant.optional(),
     standard: z.boolean().optional(),
     schottky: z.boolean().optional(),
     zener: z.boolean().optional(),

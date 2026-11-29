@@ -8,6 +8,8 @@ export interface CopperPourProps {
   name?: string
   layer: LayerRefInput
   connectsTo: string
+  /** Minimum width of solid copper between clearances. Omit or use zero to retain narrow copper. */
+  minWidth?: Distance
   /**
    * Fill with a 45-degree crosshatch (defaults: 0.25mm copper width, 1mm pitch).
    * Preserves solid copper around boundaries and connections. Defaults to false.
@@ -37,6 +39,7 @@ export const copperPourProps = z
     name: z.string().optional(),
     layer: layer_ref,
     connectsTo: z.string(),
+    minWidth: distance.pipe(z.number().finite().nonnegative()).optional(),
     crosshatch: z.boolean().optional(),
     crosshatchPitch: distance.pipe(z.number().finite().positive()).optional(),
     crosshatchWidth: distance.pipe(z.number().finite().positive()).optional(),

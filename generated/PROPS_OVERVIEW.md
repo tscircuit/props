@@ -1576,6 +1576,8 @@ export interface CopperPourProps {
   name?: string
   layer: LayerRefInput
   connectsTo: string
+  /** Minimum width of solid copper between clearances. Omit or use zero to retain narrow copper. */
+  minWidth?: Distance
   /**
    * Fill with a 45-degree crosshatch (defaults: 0.25mm copper width, 1mm pitch).
    * Preserves solid copper around boundaries and connections. Defaults to false.

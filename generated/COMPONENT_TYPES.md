@@ -2686,6 +2686,7 @@ export interface CopperPourProps {
   name?: string
   layer: LayerRefInput
   connectsTo: string
+  minWidth?: Distance
   crosshatch?: boolean
   crosshatchPitch?: Distance
   crosshatchWidth?: Distance
@@ -2708,6 +2709,7 @@ export const copperPourProps = z
     name: z.string().optional(),
     layer: layer_ref,
     connectsTo: z.string(),
+    minWidth: distance.pipe(z.number().finite().nonnegative()).optional(),
     crosshatch: z.boolean().optional(),
     crosshatchPitch: distance.pipe(z.number().finite().positive()).optional(),
     crosshatchWidth: distance.pipe(z.number().finite().positive()).optional(),

@@ -161,3 +161,70 @@ test("should infer pill_hole_with_rect_pad when rect pad props are provided", ()
     expect(parsed.rectPadHeight).toBe(4)
   }
 })
+
+test("safeParse returns Zod failure instead of throwing on invalid oval/pill hole dimensions", () => {
+  const pillResult = platedHoleProps.safeParse({
+    shape: "pill",
+    outerWidth: "3mm",
+    outerHeight: "2mm",
+    holeWidth: true,
+    holeHeight: "1mm",
+  })
+
+  expect(pillResult.success).toBe(false)
+  if (!pillResult.success) {
+    expect(
+      pillResult.error.issues.some((issue) => issue.path[0] === "holeWidth"),
+    ).toBe(true)
+  }
+
+  const ovalResult = platedHoleProps.safeParse({
+    shape: "oval",
+    outerWidth: "3mm",
+    outerHeight: "2mm",
+    holeWidth: "1mm",
+    holeHeight: null,
+  })
+
+  expect(ovalResult.success).toBe(false)
+  if (!ovalResult.success) {
+    expect(
+      ovalResult.error.issues.some((issue) => issue.path[0] === "holeHeight"),
+    ).toBe(true)
+  }
+})
+
+test("rejects oval and pill plated holes missing both holeWidth/holeHeight and deprecated innerWidth/innerHeight", () => {
+  for (const shape of ["oval", "pill"] as const) {
+    const result = platedHoleProps.safeParse({
+      shape,
+      outerWidth: "3mm",
+      outerHeight: "2mm",
+    })
+
+    expect(result.success).toBe(false)
+    if (!result.success) {
+      const paths = result.error.issues.map((issue) => issue.path.join("."))
+      expect(paths).toContain("holeWidth")
+      expect(paths).toContain("holeHeight")
+    }
+  }
+})
+
+test("prefers holeWidth/holeHeight over deprecated innerWidth/innerHeight when both are provided", () => {
+  const parsed = platedHoleProps.parse({
+    shape: "oval",
+    outerWidth: "3mm",
+    outerHeight: "2mm",
+    holeWidth: "1.5mm",
+    innerWidth: "1.0mm",
+    holeHeight: "1.2mm",
+    innerHeight: "0.8mm",
+  })
+
+  expect(parsed.shape).toBe("oval")
+  if (parsed.shape === "oval") {
+    expect(parsed.holeWidth).toBe(1.5)
+    expect(parsed.holeHeight).toBe(1.2)
+  }
+})

@@ -18,7 +18,37 @@ export interface AnalogDcSweepSimulationProps
   sweepStep: number | string
 }
 
-const dcSweepQuantity = z.union([voltage, current])
+const dcSweepQuantity = z
+  .union([z.number(), z.string()])
+  .transform((rawQuantity, context): number => {
+    if (typeof rawQuantity === "string") {
+      const unitMatch = rawQuantity
+        .trim()
+        .match(
+          /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?\s*(?:[pnumkKMGT\u00b5\u03bc])?([a-zA-Z]+)?$/,
+        )
+      const suffix = unitMatch?.[1]?.toUpperCase()
+      if (
+        !unitMatch ||
+        (suffix !== undefined && suffix !== "V" && suffix !== "A")
+      ) {
+        context.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: "Expected a finite voltage or current quantity",
+        })
+        return z.NEVER
+      }
+    }
+    const parsed = z.union([voltage, current]).safeParse(rawQuantity)
+    if (!parsed.success || !Number.isFinite(parsed.data)) {
+      context.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: "Expected a finite voltage or current quantity",
+      })
+      return z.NEVER
+    }
+    return parsed.data
+  })
 
 export const analogDcSweepSimulationProps = z
   .object({

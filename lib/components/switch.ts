@@ -38,9 +38,11 @@ export interface SwitchProps extends CommonComponentProps {
   connections?: Connections<string>
 }
 
+const switchTypes = ["spst", "spdt", "dpst", "dpdt"] as const
+
 export const switchProps = commonComponentProps
   .extend({
-    type: z.enum(["spst", "spdt", "dpst", "dpdt"]).optional(),
+    type: z.enum(switchTypes).optional(),
     isNormallyClosed: z.boolean().optional().default(false),
     spst: z.boolean().optional(),
     spdt: z.boolean().optional(),
@@ -57,6 +59,44 @@ export const switchProps = commonComponentProps
       .custom<Connections<string>>()
       .pipe(z.record(z.string(), connectionTarget))
       .optional(),
+  })
+  .superRefine((props, ctx) => {
+    const enabledTypes = switchTypes.filter((kind) => props[kind] === true)
+    if (enabledTypes.length > 1) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: "At most one switch type shorthand may be enabled",
+        path: [],
+      })
+      return
+    }
+    const activeFlag = enabledTypes[0]
+    if (
+      props.type !== undefined &&
+      activeFlag !== undefined &&
+      props.type !== activeFlag
+    ) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: `Conflicting switch type "${props.type}" and "${activeFlag}" flag`,
+        path: ["type"],
+      })
+      return
+    }
+    if (props.type !== undefined && props[props.type] === false) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: `Switch type "${props.type}" cannot have ${props.type}=false`,
+        path: [props.type],
+      })
+    }
+    if (props.simStartClosed && props.simStartOpen) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: "simStartClosed and simStartOpen cannot both be true",
+        path: ["simStartOpen"],
+      })
+    }
   })
   .transform((props) => {
     const updatedProps: SwitchProps = { ...props }

@@ -28,10 +28,7 @@ const routePoint = z.discriminatedUnion("route_type", [
     via_diameter: positiveDistance.optional(),
     via_hole_diameter: positiveDistance.optional(),
   }),
-  pcb_trace_route_point_through_pad.omit({
-    pcb_plated_hole_id: true,
-    pcb_smtpad_id: true,
-  }),
+  pcb_trace_route_point_through_pad,
 ])
 
 /**

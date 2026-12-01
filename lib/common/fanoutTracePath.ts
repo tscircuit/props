@@ -1,9 +1,8 @@
-import { layer_ref } from "circuit-json"
+import { layer_ref, pcb_trace_route_point_through_pad } from "circuit-json"
 import { z } from "zod"
 import { distance } from "./distance"
 
 const coordinate = distance.refine(Number.isFinite, "Coordinate must be finite")
-const position = z.object({ x: coordinate, y: coordinate })
 const positiveDistance = distance.refine(
   (value) => Number.isFinite(value) && value > 0,
   "Distance must be positive and finite",
@@ -29,13 +28,9 @@ const routePoint = z.discriminatedUnion("route_type", [
     via_diameter: positiveDistance.optional(),
     via_hole_diameter: positiveDistance.optional(),
   }),
-  z.object({
-    route_type: z.literal("through_pad"),
-    start: position,
-    end: position,
-    width: positiveDistance,
-    start_layer: layer_ref,
-    end_layer: layer_ref,
+  pcb_trace_route_point_through_pad.omit({
+    pcb_plated_hole_id: true,
+    pcb_smtpad_id: true,
   }),
 ])
 

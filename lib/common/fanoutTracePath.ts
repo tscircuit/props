@@ -31,6 +31,13 @@ const routePoint = z.discriminatedUnion("route_type", [
   pcb_trace_route_point_through_pad,
 ])
 
+/** The layer a route point starts on and the layer it ends on. */
+function getRoutePointLayers(point: z.infer<typeof routePoint>) {
+  if (point.route_type === "wire") return [point.layer, point.layer]
+  if (point.route_type === "via") return [point.from_layer, point.to_layer]
+  return [point.start_layer, point.end_layer]
+}
+
 /**
  * A saved route from a selected port to a fanout exit. Points are in the
  * fanout's local PCB frame, in mm: +X right, +Y up, right-handed with +Z
@@ -67,12 +74,7 @@ export const fanoutTracePath = z.object({
             })
           }
         }
-        const [startLayer, endLayer] =
-          point.route_type === "wire"
-            ? [point.layer, point.layer]
-            : point.route_type === "via"
-              ? [point.from_layer, point.to_layer]
-              : [point.start_layer, point.end_layer]
+        const [startLayer, endLayer] = getRoutePointLayers(point)
         if (index > 0 && startLayer !== previousEndLayer) {
           ctx.addIssue({
             code: "custom",

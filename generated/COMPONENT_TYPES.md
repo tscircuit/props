@@ -323,12 +323,7 @@ export const fanoutTracePath = z.object({
             })
           }
         }
-        const [startLayer, endLayer] =
-          point.route_type === "wire"
-            ? [point.layer, point.layer]
-            : point.route_type === "via"
-              ? [point.from_layer, point.to_layer]
-              : [point.start_layer, point.end_layer]
+        const [startLayer, endLayer] = getRoutePointLayers(point)
         if (index > 0 && startLayer !== previousEndLayer) {
           ctx.addIssue({
             code: "custom",

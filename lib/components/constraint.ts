@@ -54,7 +54,7 @@ export type PcbYDistConstraint = {
 
 export type PcbSameYConstraint = {
   pcb?: true
-  sameY?: true
+  sameY: true
 
   /**
    * Selector for components, e.g. [".U1", ".R1"], you can also specify the
@@ -65,7 +65,7 @@ export type PcbSameYConstraint = {
 
 export type PcbSameXConstraint = {
   pcb?: true
-  sameX?: true
+  sameX: true
   /**
    * Selector for components, e.g. [".U1", ".R1"], you can also specify the
    * edge or center of the component e.g. [".R1 leftedge", ".U1 center"]
@@ -111,7 +111,7 @@ expectTypesMatch<PcbYDistConstraint, z.input<typeof pcbYDistConstraintProps>>(
 
 export const pcbSameYConstraintProps = z.object({
   pcb: z.literal(true).optional(),
-  sameY: z.literal(true).optional(),
+  sameY: z.literal(true),
   for: z.array(z.string()),
 })
 expectTypesMatch<PcbSameYConstraint, z.input<typeof pcbSameYConstraintProps>>(
@@ -120,7 +120,7 @@ expectTypesMatch<PcbSameYConstraint, z.input<typeof pcbSameYConstraintProps>>(
 
 export const pcbSameXConstraintProps = z.object({
   pcb: z.literal(true).optional(),
-  sameX: z.literal(true).optional(),
+  sameX: z.literal(true),
   for: z.array(z.string()),
 })
 expectTypesMatch<PcbSameXConstraint, z.input<typeof pcbSameXConstraintProps>>(

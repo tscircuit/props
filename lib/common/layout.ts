@@ -7,7 +7,7 @@ import {
 import { expectTypesMatch } from "lib/typecheck"
 import { z } from "zod"
 import { type CadModelProp, cadModelProp } from "./cadModel"
-import { pcbCoordinate } from "./distance"
+import { pcbCoordinate, schCoordinate } from "./distance"
 import { rotation } from "./rotation"
 import { type FootprintProp, footprintProp } from "./footprintProp"
 import {
@@ -198,8 +198,8 @@ export const commonLayoutProps = z.object({
   schMarginLeft: distance.optional(),
   schMarginX: distance.optional(),
   schMarginY: distance.optional(),
-  schX: distance.optional(),
-  schY: distance.optional(),
+  schX: schCoordinate.optional(),
+  schY: schCoordinate.optional(),
   schRotation: rotation.optional(),
   layer: layer_ref.optional(),
   footprint: footprintProp.optional(),

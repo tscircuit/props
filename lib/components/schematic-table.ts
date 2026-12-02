@@ -1,11 +1,12 @@
 import { distance } from "circuit-json"
 import { z } from "zod"
+import { schCoordinate } from "lib/common/distance"
 import { ninePointAnchor } from "lib/common/ninePointAnchor"
 import { expectTypesMatch } from "lib/typecheck"
 
 export const schematicTableProps = z.object({
-  schX: distance.optional(),
-  schY: distance.optional(),
+  schX: schCoordinate.optional(),
+  schY: schCoordinate.optional(),
   children: z.any().optional(),
   cellPadding: distance.optional(),
   borderWidth: distance.optional(),

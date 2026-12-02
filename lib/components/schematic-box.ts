@@ -10,7 +10,7 @@ import {
 } from "lib/common/schematicPinStyle"
 import { type PinLabelsProp, pinLabelsProp } from "lib/components/chip"
 import { expectTypesMatch } from "lib/typecheck"
-import type { Distance } from "lib/common/distance"
+import { type Distance, schCoordinate } from "lib/common/distance"
 import { z } from "zod"
 
 export const schematicBoxProps = z
@@ -21,8 +21,8 @@ export const schematicBoxProps = z
     schPinArrangement: schematicPinArrangement.optional(),
     schPinStyle: schematicPinStyle.optional(),
 
-    schX: distance.optional(),
-    schY: distance.optional(),
+    schX: schCoordinate.optional(),
+    schY: schCoordinate.optional(),
     schSectionName: z.string().optional(),
     schSheetName: z.string().optional(),
     width: distance.optional(),

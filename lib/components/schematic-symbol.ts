@@ -1,6 +1,6 @@
 import { rotation } from "lib/common/rotation"
 import { connectionTarget } from "lib/common/connectionsProp"
-import { distance, type Distance } from "lib/common/distance"
+import { schCoordinate, type Distance } from "lib/common/distance"
 import { expectTypesMatch } from "lib/typecheck"
 import type { Connections } from "lib/utility-types/connections-and-selectors"
 import { z } from "zod"
@@ -45,8 +45,8 @@ export const schematicSymbolProps = z.object({
   chipRef: z.string().min(1).optional(),
   symbolName: z.string().min(1),
   connections: schematicSymbolConnections.optional(),
-  schX: distance.optional(),
-  schY: distance.optional(),
+  schX: schCoordinate.optional(),
+  schY: schCoordinate.optional(),
   schRotation: rotation.optional(),
   schSectionName: z.string().optional(),
   schSheetName: z.string().optional(),

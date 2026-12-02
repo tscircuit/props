@@ -1,6 +1,6 @@
 import { z } from "zod"
 import { expectTypesMatch } from "lib/typecheck"
-import { distance } from "lib/common/distance"
+import { schCoordinate } from "lib/common/distance"
 import { rotation } from "lib/common/rotation"
 
 export interface NetLabelProps {
@@ -24,8 +24,8 @@ export const netLabelProps = z.object({
   connection: z.string().optional(),
   connectsTo: z.string().or(z.array(z.string())).optional(),
   inline: z.boolean().optional(),
-  schX: distance.optional(),
-  schY: distance.optional(),
+  schX: schCoordinate.optional(),
+  schY: schCoordinate.optional(),
   schRotation: rotation.optional(),
   anchorSide: z.enum(["left", "top", "right", "bottom"]).optional(),
 })

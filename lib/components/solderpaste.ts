@@ -34,7 +34,10 @@ export const rectSolderPasteProps = pcbLayoutProps.extend({
   width: distance,
   height: distance,
   cornerRadius: distance
-    .refine(Number.isFinite, "cornerRadius must be a finite distance")
+    .refine(
+      (value) => Number.isFinite(value) && value >= 0,
+      "cornerRadius must be a finite, non-negative distance",
+    )
     .optional(),
 })
 type InferredRectSolderPasteProps = z.input<typeof rectSolderPasteProps>

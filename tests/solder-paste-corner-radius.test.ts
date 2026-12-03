@@ -19,6 +19,7 @@ test.each(schemas)("%s parses optional cornerRadius", (_, schema) => {
     ["0.4mm", 0.4],
     ["10mil", 0.254],
     [0, 0],
+    ["0mm", 0],
   ] as const) {
     const parsed = schema.parse({
       ...rectangle,
@@ -39,6 +40,8 @@ test.each(schemas)("%s rejects invalid cornerRadius", (_, schema) => {
     "not-a-distance",
     NaN,
     Infinity,
+    -0.4,
+    "-0.4mm",
   ]) {
     expect(schema.safeParse({ ...rectangle, cornerRadius }).success).toBe(false)
   }

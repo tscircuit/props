@@ -56,6 +56,16 @@ export interface AnalogCurrentSweepParameterProps
   currentSourceRef: string
 }
 
+export interface AnalogSwitchPositionSweepParameterProps {
+  name?: string
+  values?: number[]
+  start?: number
+  stop?: number
+  step?: number
+  parameterType: "position"
+  switchRef: string
+}
+
 const resistanceSweepQuantity = resistance.pipe(z.number())
 const capacitanceSweepQuantity = capacitance.pipe(z.number())
 const inductanceSweepQuantity = inductance.pipe(z.number())
@@ -109,6 +119,18 @@ export const analogCurrentSweepParameterProps = z
     ...createAnalogSweepCoordinateProps(currentSweepQuantity),
     parameterType: z.literal("current"),
     currentSourceRef: z.string().min(1),
+  })
+  .strict()
+
+export const analogSwitchPositionSweepParameterProps = z
+  .object({
+    name: z.string().optional(),
+    values: z.array(z.number().int().min(1)).min(1).optional(),
+    start: z.number().int().min(1).optional(),
+    stop: z.number().int().min(1).optional(),
+    step: z.number().int().optional(),
+    parameterType: z.literal("position"),
+    switchRef: z.string().min(1),
   })
   .strict()
 
@@ -176,6 +198,7 @@ export type AnalogSweepParameterProps =
   | AnalogInductanceSweepParameterProps
   | AnalogVoltageSweepParameterProps
   | AnalogCurrentSweepParameterProps
+  | AnalogSwitchPositionSweepParameterProps
 
 export const analogSweepParameterProps = z
   .discriminatedUnion("parameterType", [
@@ -184,6 +207,7 @@ export const analogSweepParameterProps = z
     analogInductanceSweepParameterProps,
     analogVoltageSweepParameterProps,
     analogCurrentSweepParameterProps,
+    analogSwitchPositionSweepParameterProps,
   ])
   .superRefine(validateAnalogSweepCoordinates)
 
@@ -206,6 +230,10 @@ expectTypesMatch<
 expectTypesMatch<
   AnalogCurrentSweepParameterProps,
   z.input<typeof analogCurrentSweepParameterProps>
+>(true)
+expectTypesMatch<
+  AnalogSwitchPositionSweepParameterProps,
+  z.input<typeof analogSwitchPositionSweepParameterProps>
 >(true)
 expectTypesMatch<
   AnalogSweepParameterProps,

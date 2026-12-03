@@ -1781,6 +1781,15 @@ export interface AnalogCurrentSweepParameterProps
   currentSourceRef: string
 }
 /** Selector for the current source whose simulation-only current is swept. */
+export interface AnalogSwitchPositionSweepParameterProps {
+  name?: string
+  values?: number[]
+  start?: number
+  stop?: number
+  step?: number
+  parameterType: "position"
+  switchRef: string
+}
 export const analogResistanceSweepParameterProps = z
   .object({
     ...createAnalogSweepCoordinateProps(resistanceSweepQuantity),
@@ -1814,6 +1823,17 @@ export const analogCurrentSweepParameterProps = z
     ...createAnalogSweepCoordinateProps(currentSweepQuantity),
     parameterType: z.literal("current"),
     currentSourceRef: z.string().min(1),
+  })
+  .strict()
+export const analogSwitchPositionSweepParameterProps = z
+  .object({
+    name: z.string().optional(),
+    values: z.array(z.number().int().min(1)).min(1).optional(),
+    start: z.number().int().min(1).optional(),
+    stop: z.number().int().min(1).optional(),
+    step: z.number().int().optional(),
+    parameterType: z.literal("position"),
+    switchRef: z.string().min(1),
   })
   .strict()
 ```
@@ -5257,6 +5277,58 @@ export const resonatorProps = commonComponentProps.extend({
   loadCapacitance: capacitance,
   pinVariant: z.enum(["no_ground", "ground_pin", "two_ground_pins"]).optional(),
 })
+```
+
+### rotary-switch
+
+```typescript
+export interface RotarySwitchProps<
+  PinLabel extends SchematicPinLabel = SchematicPinLabel,
+> extends CommonComponentProps<PinLabel> {
+  poles?: number
+  positions: number
+  pinLabels?: PinLabelsProp<SchematicPinLabel, PinLabel>
+  showPinAliases?: boolean
+  pcbPinLabels?: Record<string, string>
+  noConnect?: readonly SchematicPinLabel[] | SchematicPinLabel[]
+  connections?: Connections<PinLabel>
+  schPinArrangement?: SchematicPortArrangement
+  schPortArrangement?: SchematicPortArrangement
+  schPinStyle?: SchematicPinStyle
+  schWidth?: Distance
+  schHeight?: Distance
+  simPosition?: number
+  simSwitchFrequency?: number | string
+  simCloseAt?: number | string
+  simOpenAt?: number | string
+  simStartClosed?: boolean
+  simStartOpen?: boolean
+  spiceModel?: SpiceModelElement
+}
+.extend({
+    poles: z.number().int().min(1).optional().default(1),
+    positions: z.number().int().min(2),
+    pinLabels: pinLabelsProp.optional(),
+    showPinAliases: z.boolean().optional(),
+    pcbPinLabels: z.record(z.string(), z.string()).optional(),
+    noConnect: noConnectProp.optional(),
+    connections: z
+      .custom<Connections>()
+      .pipe(z.record(z.string(), connectionTarget))
+      .optional(),
+    schPinArrangement: schematicPinArrangement.optional(),
+    schPortArrangement: schematicPinArrangement.optional(),
+    schPinStyle: schematicPinStyle.optional(),
+    schWidth: distance.optional(),
+    schHeight: distance.optional(),
+    simPosition: z.number().int().min(1).optional(),
+    simSwitchFrequency: frequency.optional(),
+    simCloseAt: ms.optional(),
+    simOpenAt: ms.optional(),
+    simStartClosed: z.boolean().optional(),
+    simStartOpen: z.boolean().optional(),
+    spiceModel: spicemodelElement.optional(),
+  })
 ```
 
 ### schematic-arc

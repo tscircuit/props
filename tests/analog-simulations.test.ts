@@ -117,6 +117,32 @@ test("analog parameter sweep accepts values or a complete range", () => {
     stop: 50e-9,
     step: 10e-9,
   })
+  expect(
+    analogSweepParameterProps.parse({
+      parameterType: "position",
+      switchRef: ".SW1",
+      values: [1, 2, 3],
+    }),
+  ).toMatchObject({
+    parameterType: "position",
+    switchRef: ".SW1",
+    values: [1, 2, 3],
+  })
+  expect(
+    analogSweepParameterProps.parse({
+      parameterType: "position",
+      switchRef: ".SW1",
+      start: 1,
+      stop: 3,
+      step: 1,
+    }),
+  ).toMatchObject({
+    parameterType: "position",
+    switchRef: ".SW1",
+    start: 1,
+    stop: 3,
+    step: 1,
+  })
   expect(() =>
     analogSweepParameterProps.parse({
       parameterType: "voltage",

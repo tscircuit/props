@@ -1,4 +1,4 @@
-import { distance } from "circuit-json"
+import { distance, type Distance } from "lib/common/distance"
 import { signalBitRate, signalDurationOrUi } from "lib/common/signal-integrity"
 import { expectTypesMatch } from "lib/typecheck"
 import type { ReactNode } from "react"
@@ -21,11 +21,10 @@ export interface PcbTransientChannelSimulationProps {
   allowUnroutedTraces?: boolean
   /**
    * Lateral distance from the simulated traces within which nearby copper is
-   * included in the coupled model. Accepts a finite, positive number in mm or a
-   * length with units, parsed in mm. The simulator chooses the default (32 mm in
+   * included in the coupled model. The simulator chooses the default (32 mm in
    * the signal-integrity pipeline).
    */
-  nearbyCopperDistance?: number | string
+  nearbyCopperDistance?: Distance
   /**
    * Drive pattern for aggressors. Aggressors are output-capable pins coupled to
    * the simulation's channels, excluding the driver pins of all channels in
@@ -47,19 +46,6 @@ export interface PcbTransientChannelSimulationProps {
   children?: ReactNode
 }
 
-const nearbyCopperDistance = z
-  .number()
-  .or(
-    z
-      .string()
-      .trim()
-      .regex(
-        /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?\s*(?:nm|[uµμ]m|mm|cm|dm|m|km|mil|in|IN|ft|FT|yd|mi)$/,
-      ),
-  )
-  .pipe(distance)
-  .pipe(z.number().finite().positive())
-
 /** Parses the props for one PCB transient channel simulation. */
 export const pcbTransientChannelSimulationProps = z
   .object({
@@ -67,7 +53,9 @@ export const pcbTransientChannelSimulationProps = z
     bitRate: signalBitRate,
     duration: signalDurationOrUi.optional(),
     allowUnroutedTraces: z.boolean().default(false),
-    nearbyCopperDistance: nearbyCopperDistance.optional(),
+    nearbyCopperDistance: distance
+      .pipe(z.number().positive().finite())
+      .optional(),
     aggressorPattern: z.string().trim().min(1).optional(),
     aggressorDisabled: z.boolean().optional(),
     children: z.custom<ReactNode>().optional(),

@@ -3016,11 +3016,10 @@ export interface PcbTransientChannelSimulationProps {
   allowUnroutedTraces?: boolean
   /**
    * Lateral distance from the simulated traces within which nearby copper is
-   * included in the coupled model. Accepts a finite, positive number in mm or a
-   * length with units, parsed in mm. The simulator chooses the default (32 mm in
+   * included in the coupled model. The simulator chooses the default (32 mm in
    * the signal-integrity pipeline).
    */
-  nearbyCopperDistance?: number | string
+  nearbyCopperDistance?: Distance
   /**
    * Drive pattern for aggressors. Aggressors are output-capable pins coupled to
    * the simulation's channels, excluding the driver pins of all channels in

@@ -1,3 +1,4 @@
+import { distance, type Distance } from "lib/common/distance"
 import { signalBitRate, signalDurationOrUi } from "lib/common/signal-integrity"
 import { expectTypesMatch } from "lib/typecheck"
 import type { ReactNode } from "react"
@@ -18,6 +19,12 @@ export interface PcbTransientChannelSimulationProps {
   duration?: string | number
   /** Treat unrouted traces as ideal connections instead of reporting an error. Default: false. */
   allowUnroutedTraces?: boolean
+  /**
+   * Lateral distance from the simulated traces within which nearby copper is
+   * included in the coupled model. The simulator chooses the default (32 mm in
+   * the signal-integrity pipeline).
+   */
+  nearbyCopperDistance?: Distance
   /**
    * Drive pattern for aggressors. Aggressors are output-capable pins coupled to
    * the simulation's channels, excluding the driver pins of all channels in
@@ -46,6 +53,9 @@ export const pcbTransientChannelSimulationProps = z
     bitRate: signalBitRate,
     duration: signalDurationOrUi.optional(),
     allowUnroutedTraces: z.boolean().default(false),
+    nearbyCopperDistance: distance
+      .pipe(z.number().positive().finite())
+      .optional(),
     aggressorPattern: z.string().trim().min(1).optional(),
     aggressorDisabled: z.boolean().optional(),
     children: z.custom<ReactNode>().optional(),

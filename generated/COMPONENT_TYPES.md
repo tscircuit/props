@@ -6017,6 +6017,7 @@ export interface RectSolderPasteProps extends PcbLayoutProps {
   shape: "rect"
   width: Distance
   height: Distance
+  cornerRadius?: Distance
 }
 export interface CircleSolderPasteProps
   extends Omit<PcbLayoutProps, "pcbRotation"> {
@@ -6030,6 +6031,9 @@ export const rectSolderPasteProps = pcbLayoutProps.extend({
   shape: z.literal("rect"),
   width: distance,
   height: distance,
+  cornerRadius: distance
+    .refine(Number.isFinite, "cornerRadius must be a finite distance")
+    .optional(),
 })
 export const circleSolderPasteProps = pcbLayoutProps
   .omit({ pcbRotation: true })

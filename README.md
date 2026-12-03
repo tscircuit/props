@@ -2621,6 +2621,7 @@ export interface RectSolderPasteProps extends PcbLayoutProps {
   shape: "rect";
   width: Distance;
   height: Distance;
+  cornerRadius?: Distance;
 }
 ```
 

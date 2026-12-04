@@ -1257,7 +1257,8 @@ export interface CadModelGltf extends CadModelBase {
 
 
 export interface CadModelJscad extends CadModelBase {
-  jscad: Record<string, any>
+  /** One operation or independent root operations; arrays preserve per-part colors. */
+  jscad: Record<string, any> | Record<string, any>[]
 }
 
 

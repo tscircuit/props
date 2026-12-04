@@ -113,10 +113,11 @@ export const cadModelWrl = cadModelBase.extend({
   wrlUrl: url,
 })
 export interface CadModelJscad extends CadModelBase {
-  jscad: Record<string, any>
+  jscad: Record<string, any> | Record<string, any>[]
 }
+/** One operation or independent root operations; arrays preserve per-part colors. */
 export const cadModelJscad = cadModelBase.extend({
-  jscad: z.record(z.any()),
+  jscad: z.union([z.record(z.any()), z.array(z.record(z.any())).min(1)]),
 })
 export const cadModelProp = z.union([
   z.null(),

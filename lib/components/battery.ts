@@ -13,20 +13,40 @@ import { createConnectionsProp } from "lib/common/connectionsProp"
 import type { Connections } from "lib/utility-types/connections-and-selectors"
 import { expectTypesMatch } from "lib/typecheck"
 
+const BATTERY_CAPACITY_PATTERN =
+  /^([+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?)\s*mAh$/
+
 /** @deprecated use battery_capacity from circuit-json when circuit-json is updated */
 const capacity = z
-  .number()
-  .or(z.string().endsWith("mAh"))
-  .transform((v) => {
-    if (typeof v === "string") {
-      const valString = v.replace("mAh", "")
-      const num = Number.parseFloat(valString)
-      if (Number.isNaN(num)) {
-        throw new Error("Invalid capacity")
+  .union([z.number(), z.string()])
+  .transform((v, ctx) => {
+    if (typeof v === "number") {
+      if (!Number.isFinite(v) || v < 0) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: "Capacity must be a non-negative finite number",
+        })
+        return z.NEVER
       }
-      return num
+      return v
     }
-    return v
+    const match = BATTERY_CAPACITY_PATTERN.exec(v.trim())
+    if (!match) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: 'Invalid capacity: expected a number or "<value>mAh"',
+      })
+      return z.NEVER
+    }
+    const num = Number(match[1])
+    if (!Number.isFinite(num) || num < 0) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: "Capacity must be a non-negative finite number",
+      })
+      return z.NEVER
+    }
+    return num
   })
   .describe("Battery capacity in mAh")
 

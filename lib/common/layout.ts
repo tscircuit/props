@@ -24,6 +24,7 @@ import { pinAttributeMap, type PinAttributeMap } from "./pinAttributeMap"
 import { type SchStyle, schStyle } from "./schStyle"
 import { type SymbolProp, symbolProp } from "./symbolProp"
 import { url } from "./url"
+import { point, type Point } from "./point"
 
 export type PcbPositionMode =
   | "relative_to_group_anchor"
@@ -239,6 +240,13 @@ export interface CommonComponentProps<PinLabel extends string = string>
   pinAttributes?: Record<PinLabel, PinAttributeMap>
   supplierPartNumbers?: SupplierPartNumbers
   cadModel?: CadModelProp
+  /**
+   * Maximum physical body envelope in the footprint-local frame (mm,
+   * +X right, +Y top, right-handed). Use manufacturer dimensions, independently
+   * of copper and courtyard clearance. Parsed into numeric mm; absent by
+   * default with no aliases. Core applies the footprint's placement and flip.
+   */
+  pcbBodyOutline?: Point[]
   kicadFootprintMetadata?: KicadFootprintMetadata
   kicadSymbolMetadata?: KicadSymbolMetadata
   children?: any
@@ -301,6 +309,13 @@ export const commonComponentProps = commonLayoutProps
       ),
     datasheetUrl: url.optional(),
     cadModel: cadModelProp.optional(),
+    pcbBodyOutline: z
+      .array(point)
+      .min(3)
+      .optional()
+      .describe(
+        "Physical body envelope in footprint-local mm (+X right, +Y top). Use manufacturer maximum dimensions, not pad bounds or courtyard margins. Omit when unknown.",
+      ),
     kicadFootprintMetadata: kicadFootprintMetadata.optional(),
     kicadSymbolMetadata: kicadSymbolMetadata.optional(),
     children: z.any().optional(),

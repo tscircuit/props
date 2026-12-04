@@ -62,23 +62,30 @@ const resistorFootprintProp: z.ZodType<ResistorFootprint> = footprintProp
   .optional()
   .transform(mapResistorFootprint)
 
+const STRICT_DECIMAL_PATTERN = /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/
+
+const parseResistorTolerance = (val: string | number): number => {
+  if (typeof val === "number") return val
+  const trimmed = val.trim()
+  if (trimmed.endsWith("%")) {
+    const numericPart = trimmed.slice(0, -1).trim()
+    if (!STRICT_DECIMAL_PATTERN.test(numericPart)) return Number.NaN
+    return Number(numericPart) / 100
+  }
+  if (!STRICT_DECIMAL_PATTERN.test(trimmed)) return Number.NaN
+  return Number(trimmed)
+}
+
 export const resistorProps = commonComponentProps.extend({
   footprint: resistorFootprintProp,
   resistance,
   tolerance: z
     .union([z.string(), z.number()])
-    .transform((val) => {
-      if (typeof val === "string") {
-        if (val.endsWith("%")) {
-          return parseFloat(val.slice(0, -1)) / 100
-        }
-        return parseFloat(val)
-      }
-      return val
-    })
+    .transform(parseResistorTolerance)
     .pipe(
       z
         .number()
+        .finite("Tolerance must be a valid finite number")
         .min(0, "Tolerance must be non-negative")
         .max(1, "Tolerance cannot be greater than 100%"),
     )

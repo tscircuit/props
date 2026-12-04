@@ -2,11 +2,11 @@ import { distance } from "circuit-json"
 import { rotation } from "lib/common/rotation"
 import { z } from "zod"
 import { expectTypesMatch } from "lib/typecheck"
-import type { Distance } from "lib/common/distance"
+import { type Distance, schCoordinate } from "lib/common/distance"
 
 export const schematicRectProps = z.object({
-  schX: distance.optional(),
-  schY: distance.optional(),
+  schX: schCoordinate.optional(),
+  schY: schCoordinate.optional(),
   width: distance,
   height: distance,
   rotation: rotation.default(0),

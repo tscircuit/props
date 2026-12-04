@@ -1,6 +1,6 @@
 import { z } from "zod"
 import { expectTypesMatch } from "lib/typecheck"
-import { distance } from "lib/common/distance"
+import { schCoordinate } from "lib/common/distance"
 import { rotation } from "lib/common/rotation"
 
 /**
@@ -19,8 +19,8 @@ export interface NetAliasProps {
 export const netAliasProps = z.object({
   net: z.string().optional(),
   connection: z.string().optional(),
-  schX: distance.optional(),
-  schY: distance.optional(),
+  schX: schCoordinate.optional(),
+  schY: schCoordinate.optional(),
   schRotation: rotation.optional(),
   anchorSide: z.enum(["left", "top", "right", "bottom"]).optional(),
 })

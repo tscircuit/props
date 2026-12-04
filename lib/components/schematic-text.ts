@@ -1,14 +1,13 @@
-import { distance } from "circuit-json"
 import { rotation } from "lib/common/rotation"
 import { z } from "zod"
 import { ninePointAnchor } from "lib/common/ninePointAnchor"
 import { fivePointAnchor } from "lib/common/fivePointAnchor"
 import { expectTypesMatch } from "lib/typecheck"
-import type { Distance } from "lib/common/distance"
+import { type Distance, schCoordinate } from "lib/common/distance"
 
 export const schematicTextProps = z.object({
-  schX: distance.optional(),
-  schY: distance.optional(),
+  schX: schCoordinate.optional(),
+  schY: schCoordinate.optional(),
   text: z.string(),
   fontSize: z.number().default(1),
   anchor: z

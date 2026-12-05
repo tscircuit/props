@@ -17,9 +17,9 @@ for (const source of [voltageSourceProps, currentSourceProps]) {
     }
 
     for (const input of ["50%%", "0.5abc", "0.75 volts", "0.1.2", "", "0x1"]) {
-      expect(source.safeParse({ name: "source", dutyCycle: input }).success).toBe(
-        false,
-      )
+      expect(
+        source.safeParse({ name: "source", dutyCycle: input }).success,
+      ).toBe(false)
     }
   })
 }

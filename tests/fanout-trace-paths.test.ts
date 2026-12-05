@@ -122,6 +122,35 @@ const topWire = {
   layer: "top" as const,
 }
 
+test("saved paths normalize through-pad geometry and check its layer span", () => {
+  const crossing = {
+    route_type: "through_pad",
+    start: { x: "1mm", y: 0 },
+    end: { x: "0.2cm", y: 0 },
+    width: "200um",
+    start_layer: "top",
+    end_layer: "bottom",
+  } as const
+  const bottomWire = { ...topWire, x: 2, y: 0, layer: "bottom" } as const
+  const route = [crossing, bottomWire]
+  expect(fanoutTracePath.parse({ connection: "U1.1", route }).route).toEqual([
+    { ...crossing, start: { x: 1, y: 0 }, end: { x: 2, y: 0 }, width: 0.2 },
+    bottomWire,
+  ])
+  expect(
+    fanoutTracePath.safeParse({
+      connection: "U1.1",
+      route: [topWire, crossing],
+    }).success,
+  ).toBe(true)
+  expect(
+    fanoutTracePath.safeParse({
+      connection: "U1.1",
+      route: [crossing, topWire],
+    }).success,
+  ).toBe(false)
+})
+
 test.each([
   ["start", [topToBottomVia, { ...topWire, layer: "bottom" }]],
   ["end", [topWire, topToBottomVia]],

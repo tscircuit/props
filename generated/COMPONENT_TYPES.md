@@ -929,7 +929,6 @@ export interface CommonComponentProps<PinLabel extends string = string>
   pinAttributes?: Record<PinLabel, PinAttributeMap>
   supplierPartNumbers?: SupplierPartNumbers
   cadModel?: CadModelProp
-  pcbBodyOutline?: Point[]
   kicadFootprintMetadata?: KicadFootprintMetadata
   kicadSymbolMetadata?: KicadSymbolMetadata
   children?: any
@@ -963,13 +962,6 @@ export interface CommonComponentProps<PinLabel extends string = string>
       ),
     datasheetUrl: url.optional(),
     cadModel: cadModelProp.optional(),
-    pcbBodyOutline: z
-      .array(point)
-      .min(3)
-      .optional()
-      .describe(
-        "Physical body envelope in footprint-local mm (+X right, +Y top). Use manufacturer maximum dimensions, not pad bounds or courtyard margins. Omit when unknown.",
-      ),
     kicadFootprintMetadata: kicadFootprintMetadata.optional(),
     kicadSymbolMetadata: kicadSymbolMetadata.optional(),
     children: z.any().optional(),

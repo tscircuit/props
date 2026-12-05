@@ -1449,13 +1449,6 @@ export interface CommonComponentProps<PinLabel extends string = string>
   pinAttributes?: Record<PinLabel, PinAttributeMap>
   supplierPartNumbers?: SupplierPartNumbers
   cadModel?: CadModelProp
-  /**
-   * Maximum physical body envelope in the footprint-local frame (mm,
-   * +X right, +Y top, right-handed). Use manufacturer dimensions, independently
-   * of copper and courtyard clearance. Parsed into numeric mm; absent by
-   * default with no aliases. Core applies the footprint's placement and flip.
-   */
-  pcbBodyOutline?: Point[]
   kicadFootprintMetadata?: KicadFootprintMetadata
   kicadSymbolMetadata?: KicadSymbolMetadata
   children?: any

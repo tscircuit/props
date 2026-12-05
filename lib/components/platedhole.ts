@@ -169,9 +169,16 @@ const inferPlatedHoleShapeAndDefaults = (rawProps: unknown): unknown => {
 
 const distanceHiddenUndefined = z
   .custom<z.input<typeof distance>>()
-  .transform((a) => {
+  .transform((a, ctx) => {
     if (a === undefined) return undefined
-    return distance.parse(a)
+    const parsed = distance.safeParse(a)
+    if (!parsed.success) {
+      for (const issue of parsed.error.issues) {
+        ctx.addIssue(issue)
+      }
+      return z.NEVER
+    }
+    return parsed.data
   })
 
 const platedHolePropsByShape = z
@@ -267,12 +274,32 @@ const platedHolePropsByShape = z
       coveredWithSolderMask: z.boolean().optional(),
     }),
   ])
-  .transform((a) => {
-    if ("innerWidth" in a && a.innerWidth !== undefined) {
-      a.holeWidth ??= a.innerWidth
-    }
-    if ("innerHeight" in a && a.innerHeight !== undefined) {
-      a.holeHeight ??= a.innerHeight
+  .transform((a, ctx) => {
+    if (a.shape === "oval" || a.shape === "pill") {
+      const holeWidth = a.holeWidth ?? a.innerWidth
+      const holeHeight = a.holeHeight ?? a.innerHeight
+      if (holeWidth === undefined) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ["holeWidth"],
+          message: "holeWidth (or deprecated innerWidth) is required",
+        })
+      }
+      if (holeHeight === undefined) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ["holeHeight"],
+          message: "holeHeight (or deprecated innerHeight) is required",
+        })
+      }
+      if (holeWidth === undefined || holeHeight === undefined) {
+        return z.NEVER
+      }
+      return {
+        ...a,
+        holeWidth,
+        holeHeight,
+      }
     }
     return a
   })

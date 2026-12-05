@@ -161,3 +161,52 @@ test("should infer pill_hole_with_rect_pad when rect pad props are provided", ()
     expect(parsed.rectPadHeight).toBe(4)
   }
 })
+
+test("safeParse returns error instead of throwing for invalid oval/pill hole dimensions", () => {
+  for (const shape of ["oval", "pill"] as const) {
+    const badWidth = platedHoleProps.safeParse({
+      shape,
+      outerWidth: "3mm",
+      outerHeight: "4mm",
+      holeWidth: null,
+      holeHeight: "1mm",
+    })
+    expect(badWidth.success).toBe(false)
+
+    const badHeight = platedHoleProps.safeParse({
+      shape,
+      outerWidth: "3mm",
+      outerHeight: "4mm",
+      holeWidth: "1mm",
+      holeHeight: {},
+    })
+    expect(badHeight.success).toBe(false)
+  }
+})
+
+test("rejects oval/pill plated holes missing both holeWidth/innerWidth or holeHeight/innerHeight", () => {
+  for (const shape of ["oval", "pill"] as const) {
+    const missingBoth = platedHoleProps.safeParse({
+      shape,
+      outerWidth: "3mm",
+      outerHeight: "4mm",
+    })
+    expect(missingBoth.success).toBe(false)
+
+    const missingHeight = platedHoleProps.safeParse({
+      shape,
+      outerWidth: "3mm",
+      outerHeight: "4mm",
+      holeWidth: "1mm",
+    })
+    expect(missingHeight.success).toBe(false)
+
+    const missingWidth = platedHoleProps.safeParse({
+      shape,
+      outerWidth: "3mm",
+      outerHeight: "4mm",
+      holeHeight: "1mm",
+    })
+    expect(missingWidth.success).toBe(false)
+  }
+})

@@ -2632,7 +2632,7 @@ export type PcbYDistConstraint = {
    */
 export type PcbSameYConstraint = {
   pcb?: true
-  sameY?: true
+  sameY: true
 
   for: string[]
 }
@@ -2642,7 +2642,7 @@ export type PcbSameYConstraint = {
    */
 export type PcbSameXConstraint = {
   pcb?: true
-  sameX?: true
+  sameX: true
   for: string[]
 }
 export const pcbXDistConstraintProps = z.object({
@@ -2665,12 +2665,12 @@ export const pcbYDistConstraintProps = z.object({
 })
 export const pcbSameYConstraintProps = z.object({
   pcb: z.literal(true).optional(),
-  sameY: z.literal(true).optional(),
+  sameY: z.literal(true),
   for: z.array(z.string()),
 })
 export const pcbSameXConstraintProps = z.object({
   pcb: z.literal(true).optional(),
-  sameX: z.literal(true).optional(),
+  sameX: z.literal(true),
   for: z.array(z.string()),
 })
 ```

@@ -12,8 +12,8 @@ export interface AssemblyCableProps extends AssemblyBomProps {
   name: string
   /** Start connector selector or named assembly reference, e.g. MOTOR.wireside. */
   from: string
-  /** End connector selector or named assembly reference. */
-  to: string
+  /** End connector selector or named assembly reference. Omit on a branched cable, whose assembly.cablebranch children each state their own. */
+  to?: string
   /** Optional USB-C-to-USB-C preset. Omit to infer the cable from its endpoints. */
   standard?: AssemblyCableStandard
   /** Explicit cable model specification. Omit to infer the cable from its endpoints. */
@@ -33,7 +33,13 @@ export interface AssemblyCableProps extends AssemblyBomProps {
   toConnectorName?: string
   /** Conductor gauge inherited by assembly.cablewire children: 22 or "22awg". */
   wireAwg?: number | string
-  /** assembly.cablewire children stating the pin-to-pin wiring. Omit to leave wiring unstated. */
+  /** Branched cables: explicit cableprinter connector at the from end, e.g. "jst_sh_pins6". Omit to infer it from the endpoint. */
+  fromConnectorModel?: string
+  /** Branched cables: manufactured length from the from connector's wire exit to where the legs separate, e.g. "40mm". Omit when they separate at the connector. */
+  breakoutDistance?: Distance
+  /** Symmetric plus/minus tolerance on breakoutDistance. Requires breakoutDistance. */
+  breakoutDistanceTolerance?: Distance
+  /** assembly.cablewire children stating the pin-to-pin wiring, or two or more assembly.cablebranch children for a branched cable. Omit to leave wiring unstated. */
   children?: any
 }
 
@@ -42,7 +48,7 @@ export const assemblyCableProps = z
     ...assemblyBomProps.shape,
     name: z.string().trim().min(1),
     from: z.string().trim().min(1),
-    to: z.string().trim().min(1),
+    to: z.string().trim().min(1).optional(),
     standard: z.literal("usb_c").optional(),
     model: z.string().trim().min(1).optional(),
     waypoints: z
@@ -65,6 +71,11 @@ export const assemblyCableProps = z
     fromConnectorName: z.string().trim().min(1).optional(),
     toConnectorName: z.string().trim().min(1).optional(),
     wireAwg: wireAwg.optional(),
+    fromConnectorModel: z.string().trim().min(1).optional(),
+    breakoutDistance: distance.pipe(z.number().finite().positive()).optional(),
+    breakoutDistanceTolerance: distance
+      .pipe(z.number().finite().nonnegative())
+      .optional(),
     children: z.any().optional(),
   })
   .superRefine((cable, context) => {
@@ -73,6 +84,16 @@ export const assemblyCableProps = z
         code: z.ZodIssueCode.custom,
         path: ["lengthTolerance"],
         message: "lengthTolerance requires length",
+      })
+    }
+    if (
+      cable.breakoutDistanceTolerance !== undefined &&
+      cable.breakoutDistance === undefined
+    ) {
+      context.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["breakoutDistanceTolerance"],
+        message: "breakoutDistanceTolerance requires breakoutDistance",
       })
     }
     if (cable.waypoints === undefined) return

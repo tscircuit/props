@@ -1,6 +1,7 @@
 import { assemblyDrawingProps } from "./drawing"
 import { assemblyCadAssemblyProps } from "./cadassembly"
 import { assemblyCableProps } from "./cable"
+import { assemblyCableBranchProps } from "./cablebranch"
 import { assemblyCableWireProps } from "./cablewire"
 import { assemblyBoltProps } from "./bolt"
 import { assemblyFastenerProps } from "./fastener"
@@ -20,6 +21,7 @@ export * from "./board-mounting"
 export * from "./bolt"
 export * from "./fastener"
 export * from "./cable"
+export * from "./cablebranch"
 export * from "./cablewire"
 export * from "./device"
 export * from "./motor"
@@ -46,6 +48,7 @@ export const assemblyProps = {
   bolt: assemblyBoltProps,
   fastener: assemblyFastenerProps,
   cable: assemblyCableProps,
+  cablebranch: assemblyCableBranchProps,
   cablewire: assemblyCableWireProps,
   device: assemblyDeviceProps,
   motor: assemblyMotorProps,

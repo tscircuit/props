@@ -1,8 +1,8 @@
 import { expect, test } from "bun:test"
 import { createElement } from "react"
-import { datasheetProps as ds, type DatasheetPropsInput } from "../lib"
+import { datasheetsProps as ds, type DatasheetsPropsInput } from "../lib"
 
-const document: DatasheetPropsInput["document"] = {
+const document: DatasheetsPropsInput["document"] = {
   part: "NE555",
   title: "Timer",
   revision: "A",
@@ -40,7 +40,7 @@ test("native schematic children pass through, with explicit print layout options
     createElement("chip", { name: "U1" }),
     createElement("resistor", { name: "R1", resistance: "10k" }),
   ]
-  const print: DatasheetPropsInput["schematic"] = {
+  const print: DatasheetsPropsInput["schematic"] = {
     appearance: "print",
     children,
     alt: "U1 and R1",
@@ -63,7 +63,7 @@ test("native schematic children pass through, with explicit print layout options
 })
 
 test("tables validate authored rows, groups and widths", () => {
-  const table: DatasheetPropsInput["table"] = {
+  const table: DatasheetsPropsInput["table"] = {
     columns: ["Pin", "Name"],
     rows: [
       [1, "GND"],

@@ -30,8 +30,8 @@ export const datasheetDocumentProps = container.extend({
   sectionNumbering: z.enum(["decimal", "none"]).default("decimal"),
 })
 
-/** Author-facing validators for the lowercase datasheet namespace. Core supplies the JSX components. */
-export const datasheetProps = {
+/** Author-facing validators for the lowercase datasheets namespace. Core supplies the JSX components. */
+export const datasheetsProps = {
   document: datasheetDocumentProps,
   page: container.extend({
     paper: z.enum(["letter", "a4", "a4_landscape"]).optional(),
@@ -79,13 +79,13 @@ export const datasheetProps = {
   pinout: datasheetPinoutProps,
 } as const
 
-/** JSX inputs before defaults are applied, indexed by tag, e.g. DatasheetPropsInput["section"]. */
-export type DatasheetPropsInput = {
-  [K in keyof typeof datasheetProps]: z.input<(typeof datasheetProps)[K]>
+/** JSX inputs before defaults are applied, indexed by tag, e.g. DatasheetsPropsInput["section"]. */
+export type DatasheetsPropsInput = {
+  [K in keyof typeof datasheetsProps]: z.input<(typeof datasheetsProps)[K]>
 }
 /** Canonical parsed props, including documented defaults. */
-export type DatasheetProps = {
-  [K in keyof typeof datasheetProps]: z.output<(typeof datasheetProps)[K]>
+export type DatasheetsProps = {
+  [K in keyof typeof datasheetsProps]: z.output<(typeof datasheetsProps)[K]>
 }
-export type DatasheetDocumentPropsInput = DatasheetPropsInput["document"]
-export type DatasheetDocumentProps = DatasheetProps["document"]
+export type DatasheetDocumentPropsInput = DatasheetsPropsInput["document"]
+export type DatasheetDocumentProps = DatasheetsProps["document"]

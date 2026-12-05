@@ -1,13 +1,13 @@
-# Proposal for a datasheet JSX namespace
+# Proposal for the `datasheets` JSX namespace
 
-A datasheet author supplies the content once. Core can then assign figure and table numbers, resolve references, lay out pins and paginate the same material for print. The proposed core import is `datasheet as ds`. This package defines the authoring contract as a map of Zod validators, `datasheetProps`. The JSX and print compiler run in the datasheet prototype today. Upstream core integration is a follow-up.
+A datasheet author supplies the content once. Core can then assign figure and table numbers, resolve references, lay out pins and paginate the same material for print. The public namespace is `datasheets`. Documentation imports it from `tscircuit` as `ds`. Authors can also import it by name and write `<datasheets.document>`. This package defines the authoring contract as a map of Zod validators, `datasheetsProps`. The JSX and print compiler run in the datasheet prototype today. Upstream core integration is a follow-up.
 
 ## An example page
 
 The logo is an author-provided asset. The example uses the tscircuit icon and wordmark together. A document without a logo has an unbranded header.
 
 ```tsx
-import { datasheet as ds } from "@tscircuit/core"
+import { datasheets as ds } from "tscircuit"
 
 export default (
   <ds.document
@@ -60,14 +60,14 @@ For example, a characteristic curve needs only the measured points and axis labe
 ## Package contract and compatibility
 
 ```ts
-import { datasheetProps, type DatasheetPropsInput } from "@tscircuit/props"
+import { datasheetsProps, type DatasheetsPropsInput } from "@tscircuit/props"
 
-const document: DatasheetPropsInput["document"] = {
+const document: DatasheetsPropsInput["document"] = {
   part: "NE555", title: "Timer application notes", revision: "A", date: "2026-12-05",
 }
-const parsed = datasheetProps.document.parse(document)
+const parsed = datasheetsProps.document.parse(document)
 ```
 
-`DatasheetPropsInput` describes JSX inputs. `DatasheetProps` includes parse-time defaults. React children pass through for core to compile. Resolving named targets, deriving pin geometry, laying out schematics, and generating the PDF belong to the compiler and renderers.
+`DatasheetsPropsInput` describes JSX inputs. `DatasheetsProps` includes parse-time defaults. React children pass through for core to compile. Resolving named targets, deriving pin geometry, laying out schematics, and generating the PDF belong to the compiler and renderers.
 
 Existing upstream TSX is unaffected. Prototype authors can rename `ds.figure` to `ds.image` with the same image props. The prototype's optional symbol helpers compose standard schematic children and do not need public props tags. Timing-diagram authoring can be reviewed independently of this namespace.

@@ -21,7 +21,7 @@ Assembly drawing props: [`<assembly.drawing.page>` and `<assembly.drawing.partvi
 See [System block diagrams](docs/system-blocks.md) for the proposed `systemblock`
 namespace, PCB references, and a complete overview example.
 
-See the [datasheet namespace proposal](docs/proposals/datasheet.md) for dated documents, specification tables, pinouts, and schematics authored in JSX.
+Import `{ datasheets as ds }` from `"tscircuit"` to author dated documents, specification tables, pinouts, and schematics with the proposed [datasheets namespace](docs/proposals/datasheet.md).
 
 <!-- COMPONENT_TABLE_START -->
 

@@ -116,3 +116,27 @@ test("accepts start/end aliases for trace endpoints", () => {
     end: "B",
   })
 })
+
+test("accepts pcbPathLayer naming the layer a pcbPath starts on", () => {
+  const raw: TraceProps = {
+    from: "J1.pin1",
+    to: "J2.pin1",
+    pcbPath: [{ x: 1, y: 1 }],
+    pcbPathLayer: "inner2",
+  }
+
+  const parsed = traceProps.parse(raw)
+
+  expect(parsed.pcbPathLayer).toBe("inner2")
+})
+
+test("rejects an unknown pcbPathLayer", () => {
+  expect(() =>
+    traceProps.parse({
+      from: "J1.pin1",
+      to: "J2.pin1",
+      pcbPath: [{ x: 1, y: 1 }],
+      pcbPathLayer: "middle",
+    }),
+  ).toThrow()
+})

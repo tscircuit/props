@@ -1,4 +1,4 @@
-import { distance, route_hint_point } from "circuit-json"
+import { distance, layer_ref, route_hint_point } from "circuit-json"
 import { z } from "zod"
 import { point } from "../common/point"
 import { pcbPath } from "../common/pcbPath"
@@ -33,6 +33,11 @@ const baseTraceProps = z.object({
     .describe("Teardrop at the end (to) of trace"),
   pcbPathRelativeTo: z.string().optional(),
   pcbPath: pcbPath.optional(),
+  pcbPathLayer: layer_ref
+    .optional()
+    .describe(
+      "Copper layer the pcbPath starts on. Defaults to the first layer of the anchor port (pcbPathRelativeTo, else the first connected port). The layer changes only at via points.",
+    ),
   pcbPaths: z.array(pcbPath).optional(),
   routingPhaseIndex: z.number().nullable().optional(),
   pcbStraightLine: z

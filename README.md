@@ -21,7 +21,7 @@ Assembly drawing props: [`<assembly.drawing.page>` and `<assembly.drawing.partvi
 See [System block diagrams](docs/system-blocks.md) for the proposed `systemblock`
 namespace, PCB references, and a complete overview example.
 
-Import `{ datasheets as ds }` from `"tscircuit"` to author dated documents, specification tables, pinouts, and schematics with the proposed [datasheets namespace](docs/proposals/datasheet.md).
+Import `{ datasheets as ds }` from `"tscircuit"` to author dated documents, specification tables, pinouts, and schematics with the [datasheets namespace](docs/proposals/datasheet.md).
 
 <!-- COMPONENT_TABLE_START -->
 
@@ -772,6 +772,12 @@ export interface ChipPropsSU<
    * @default false
    */
   schShowInternalCircuit?: boolean;
+  /**
+   * Group the displayed pin numbers of internally connected pins on the same
+   * side with the same label when only one is wired or annotated. Omit to
+   * display each pin separately. Physical pin numbering stays the same.
+   */
+  schCombineEquivalentPins?: boolean;
   internallyConnectedPins?: (string | number)[][];
   externallyConnectedPins?: string[][];
   /**
@@ -1421,6 +1427,8 @@ export interface InterconnectProps extends CommonComponentProps {
 ```ts
 export interface InternalCircuitProps {
   children?: ReactNode;
+  /** When the chip shows this circuit, draw a package box or just its pins. */
+  schPackageOutlineStyle?: "box" | "pins_only";
 }
 ```
 

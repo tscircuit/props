@@ -1,7 +1,12 @@
 import { expect, test } from "bun:test"
 import { expectTypeOf } from "expect-type"
 import { createElement } from "react"
-import { datasheetsProps as ds, type DatasheetsPropsInput } from "../lib"
+import type { z } from "zod"
+import {
+  datasheetsProps as ds,
+  type DatasheetsProps,
+  type DatasheetsPropsInput,
+} from "../lib"
 
 const document: DatasheetsPropsInput["document"] = {
   part: "NE555",
@@ -9,6 +14,19 @@ const document: DatasheetsPropsInput["document"] = {
   revision: "A",
   date: "2026-12-05",
 }
+
+test("the declared author and parsed types match every validator in both directions", () => {
+  type SchemaInputs = { [K in keyof typeof ds]: z.input<(typeof ds)[K]> }
+  type SchemaOutputs = { [K in keyof typeof ds]: z.output<(typeof ds)[K]> }
+  type ElementKeys<T> = { -readonly [K in keyof T]: keyof T[K] }
+  expectTypeOf<ElementKeys<DatasheetsPropsInput>>().toEqualTypeOf<
+    ElementKeys<SchemaInputs>
+  >()
+  expectTypeOf<DatasheetsPropsInput>().toMatchTypeOf<SchemaInputs>()
+  expectTypeOf<SchemaInputs>().toMatchTypeOf<DatasheetsPropsInput>()
+  expectTypeOf<DatasheetsProps>().toMatchTypeOf<SchemaOutputs>()
+  expectTypeOf<SchemaOutputs>().toMatchTypeOf<DatasheetsProps>()
+})
 
 test("document defaults are unbranded and the author controls the header", () => {
   expect(ds.document.parse(document)).toEqual({
@@ -36,7 +54,7 @@ test("document defaults are unbranded and the author controls the header", () =>
   ).toBe(false)
 })
 
-test("a schematic takes native children directly and can show a named group inside a chip", () => {
+test("a schematic takes native children directly and leaves chip presentation to its children", () => {
   const children = [
     createElement("chip", { name: "U1" }),
     createElement("resistor", { name: "R1", resistance: "10k" }),
@@ -45,45 +63,37 @@ test("a schematic takes native children directly and can show a named group insi
   type Schematic = DatasheetsPropsInput["schematic"]
   expectTypeOf<Schematic>().not.toHaveProperty("appearance")
   expectTypeOf<Schematic>().not.toHaveProperty("layout")
+  expectTypeOf<Schematic>().not.toHaveProperty("internalSchematicGroupByChip")
+  expectTypeOf<Schematic>().not.toHaveProperty("packageOutlineStyle")
+  expectTypeOf<Schematic>().not.toHaveProperty("combineEquivalentPins")
+  expectTypeOf<Schematic>().not.toHaveProperty("pinStates")
   expect(ds.schematic.parse(plain).children).toBe(children)
-  const internal: Schematic = {
-    ...plain,
-    internalSchematicGroupByChip: { U1: "bias" },
-    packageOutlineStyle: "pins_only",
-  }
-  expect(ds.schematic.parse(internal)).toMatchObject(internal)
   expect(
-    ds.schematic.safeParse({ ...plain, packageOutlineStyle: "box" }).success,
-  ).toBe(false)
-  expect(
-    ds.schematic.safeParse({ ...internal, internalSchematicGroupByChip: {} })
-      .success,
-  ).toBe(false)
-  expect(
-    ds.schematic.safeParse({ ...internal, children: undefined }).success,
+    ds.schematic.safeParse({ ...plain, children: undefined }).success,
   ).toBe(false)
   expect(ds.image.parse({ src: "board.svg", alt: "Board outline" }).size).toBe(
     "regular",
   )
 })
 
-test("pin-state annotations accept color strings independently of the package outline", () => {
-  const schematic = {
-    alt: "Input select pin",
-    children: createElement("chip", { name: "U1" }),
+test("a pinstate child labels both levels at a pin and optionally colors the step", () => {
+  const state: DatasheetsPropsInput["pinstate"] = {
+    pin: "U1.PR1",
+    lowLabel: "VIN2",
+    highLabel: "VIN1",
   }
-  const state = { pin: "U1.SEL", low: "IN2", high: "IN1" }
+  expect(ds.pinstate.parse(state)).toEqual(state)
   for (const color of ["#b22222", "navy", "rgb(12 34 56)"]) {
-    const pinStates = [{ ...state, color }]
-    expect(ds.schematic.parse({ ...schematic, pinStates }).pinStates).toEqual(
-      pinStates,
-    )
+    expect(ds.pinstate.parse({ ...state, color }).color).toBe(color)
   }
-  for (const color of [" ", 42]) {
-    expect(
-      ds.schematic.safeParse({ ...schematic, pinStates: [{ ...state, color }] })
-        .success,
-    ).toBe(false)
+  for (const patch of [
+    { pin: "" },
+    { lowLabel: undefined },
+    { highLabel: " " },
+    { color: " " },
+    { color: 42 },
+  ]) {
+    expect(ds.pinstate.safeParse({ ...state, ...patch }).success).toBe(false)
   }
 })
 
@@ -100,6 +110,9 @@ test("an equation preserves its LaTeX source and has a separate accessible descr
 
 test("tables validate authored rows, groups and widths", () => {
   const table: DatasheetsPropsInput["table"] = {
+    caption: "Selected pins",
+    showTableNumber: false,
+    testConditions: "VCC = 5 V",
     columns: ["Pin", "Name"],
     rows: [
       [1, "GND"],
@@ -109,7 +122,13 @@ test("tables validate authored rows, groups and widths", () => {
     rowGroups: [{ start: 0, title: "Inputs" }],
   }
   expect(ds.table.parse(table)).toEqual(table)
+  expect(ds.table.parse({ columns: ["Pin"], rows: [[4]] })).toEqual({
+    columns: ["Pin"],
+    rows: [[4]],
+  })
   for (const patch of [
+    { showTableNumber: "false" },
+    { testConditions: " " },
     { rows: [[1]] },
     { widths: [10] },
     { groups: [{ title: "Pins", span: 1 }] },
@@ -145,8 +164,8 @@ test("flow, positioned figures, references and plots accept author-level data", 
   ).toBe(true)
   const plot = {
     caption: "Sweep",
-    x: { label: "Input" },
-    y: { label: "Output" },
+    xAxis: { label: "Input" },
+    yAxis: { label: "Output" },
     series: [
       {
         name: "A",
@@ -157,7 +176,13 @@ test("flow, positioned figures, references and plots accept author-level data", 
       },
     ],
   }
-  expect(ds.plot.parse(plot).x.domain).toBeUndefined()
+  expect(ds.plot.parse(plot).xAxis.domain).toBeUndefined()
+  expect(
+    ds.plot.safeParse({ ...plot, xAxis: undefined, x: plot.xAxis }).success,
+  ).toBe(false)
+  expect(
+    ds.plot.safeParse({ ...plot, yAxis: undefined, y: plot.yAxis }).success,
+  ).toBe(false)
   for (const legend of ["top_left", "top_right"] as const)
     expect(ds.plot.parse({ ...plot, legend }).legend).toBe(legend)
   expect(ds.plot.safeParse({ ...plot, legend: "top-right" }).success).toBe(
@@ -170,7 +195,7 @@ test("flow, positioned figures, references and plots accept author-level data", 
     ds.document.safeParse({ ...document, theme: "technical-classic" }).success,
   ).toBe(false)
   expect(
-    ds.plot.safeParse({ ...plot, x: { label: "Input", domain: [1, 0] } })
+    ds.plot.safeParse({ ...plot, xAxis: { label: "Input", domain: [1, 0] } })
       .success,
   ).toBe(false)
 })

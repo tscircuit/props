@@ -1,6 +1,6 @@
 # Proposal for the `datasheets` JSX namespace
 
-A datasheet author supplies the content once. Core can then assign figure and table numbers, resolve references, lay out pins and paginate the same material for print. The public namespace is `datasheets`. Documentation imports it from `tscircuit` as `ds`. Authors can also import it by name and write `<datasheets.document>`. This package defines the authoring contract as a map of Zod validators, `datasheetsProps`. The JSX and print compiler run in the datasheet prototype today. Upstream core integration is a follow-up.
+A datasheet author supplies the content once. Core can then assign figure and table numbers, resolve references, lay out pins and paginate the same material for print. The public namespace is `datasheets`. Documentation imports it from `tscircuit` as `ds`. Authors can also import it by name and write `<datasheets.document>`. This package defines the authoring types and the corresponding `datasheetsProps` validators. The JSX and print compiler run in the datasheet prototype today. Upstream core integration is a follow-up.
 
 ## An example page
 
@@ -46,33 +46,72 @@ export default (
 | `ds.columns`, `ds.group` | Children in reading order | Arranges column groups or keeps related material together. |
 | `ds.p`, `ds.code` | Inline text and formatting or a literal code string | Paragraphs accept `strong`, `em`, `code`, `sub`, `sup`, `a` and `ds.ref`. Use `tone="note"` for a note. |
 | `ds.list`, `ds.links`, `ds.equation` | List items, link text and URLs, or LaTeX math in `latex` with a plain-language `alt` | Formats lists, links and equations. |
-| `ds.table` | Column headings and rows of strings/numbers, optional header spans, row groups, notes and caption | Typesets the table. Each row must match the number of columns. |
+| `ds.table` | Column headings and rows of strings/numbers, optional caption, test conditions, header spans, row groups and notes | Typesets the table. Each row must match the number of columns. |
 | `ds.image` | Asset path, alternative text, optional caption | Fits an existing figure into the document. |
-| `ds.schematic` | Native circuit elements, alternative text and optional caption | Lays out the circuit for print. Named groups can show a chip’s internal circuit, and `pinStates` can annotate a pin’s logic levels. |
+| `ds.schematic` | Native circuit elements, alternative text and optional caption | Lays out the circuit for print. |
+| `ds.pinstate` | Pin, low-state label, high-state label and optional CSS color | Draws a labeled step beside the pin inside a schematic. |
 | `ds.pinout` | Pin tuples `[number, name, electrical type, function]` | Derives the dual-row pin view and its pin table. Defaults to top view with the table enabled. |
 | `ds.plot` | Two labeled axes and named series of numeric points | Fits omitted axis domains and ticks to the data. |
 
 For a positioned page, `region={{ minX: 44, minY: 72, width: 240 }}` sets the left edge 44 points from the left of the page and the top edge 72 points below the top. Omit `minX` to use the page margin. The same coordinates work on `<ds.region>`.
 
-In this example `internalSchematicGroupByChip={{ U1: "bias" }}` draws the components in the `bias` group inside U1. The default `box` outline encloses them. Choose `pins_only` to draw the package pins around them without the box. The optional CSS color applies to the pin’s logic-state text and step symbol.
+### Showing what is inside a chip
+
+A functional diagram can show that a pull-down resistor is built into U1. Use the chip’s existing `internalCircuit` prop to group the internal parts, and `schShowInternalCircuit` to display them. Inside that group, `pin.SEL` and `pin.GND` refer to U1’s package pins.
 
 ```tsx
-<ds.schematic alt="U1 has a 10 kΩ pull-down on its select pin."
-  internalSchematicGroupByChip={{ U1: "bias" }} packageOutlineStyle="pins_only"
-  pinStates={[{ pin: "U1.SEL", low: "IN2", high: "IN1", color: "#b22222" }]}>
-  <chip name="U1" pinLabels={{ pin1: "SEL", pin2: "GND" }} />
-  <group name="bias">
-    <resistor name="R1" resistance="10k" />
-    <trace from=".U1 > .SEL" to=".R1 > .pin1" />
-    <trace from=".R1 > .pin2" to=".U1 > .GND" />
-  </group>
+<ds.schematic alt="U1 has a built-in 10 kΩ pull-down from SEL to GND.">
+  <chip name="U1" pinLabels={{ pin1: "SEL", pin2: "GND" }}
+    schShowInternalCircuit internalCircuit={
+      <internalcircuit schPackageOutlineStyle="box">
+        <resistor name="R1" resistance="10k"
+          connections={{ pin1: "pin.SEL", pin2: "pin.GND" }} />
+      </internalcircuit>
+    } />
 </ds.schematic>
 ```
+
+The `box` style encloses the internal parts. Use `pins_only` to draw the package pins and omit the surrounding rectangle. Omitting the style leaves the native schematic’s presentation in effect.
+
+### Pin-state annotations
+
+In manual mode, the TPS2117 selects VIN2 when PR1 is low and VIN1 when it is high. The `ds.pinstate` child puts those two labels next to PR1. Its optional `color` applies to the labels and the step between them. The annotation adds no electrical connection.
+
+```tsx
+<ds.schematic caption="TPS2117 manual input selection"
+  alt="With MODE high, driving PR1 low selects VIN2 and driving it high selects VIN1.">
+  <chip name="U1" manufacturerPartNumber="TPS2117"
+    pinLabels={{ pin1: "GND", pin2: "VOUT", pin3: "VIN1", pin4: "PR1",
+      pin5: "MODE", pin6: "VIN2", pin7: "VOUT", pin8: "ST" }}
+    schPinArrangement={{ leftSide: [3, 4, 5, 6], rightSide: [2, 7, 8, 1] }}
+    internallyConnectedPins={[[2, 7]]} schCombineEquivalentPins />
+  <trace from="U1.VIN1" to="net.VIN1" />
+  <trace from="U1.MODE" to="net.VIN1" />
+  <trace from="U1.pin2" to="net.OUT" />
+  <ds.pinstate pin="U1.PR1" lowLabel="VIN2" highLabel="VIN1" color="#b22222" />
+</ds.schematic>
+```
+
+U1 has two VOUT pins on the same side of its symbol. They are internally connected and only pin 2 is wired here, so `schCombineEquivalentPins` asks for one VOUT label with the pin numbers 2 and 7. Pins with separate connections or annotations keep their own labels. The option belongs to each chip and also applies in ordinary schematics.
+
+### Specification tables
+
+`testConditions` prints the conditions that apply to every row above the table. A caption normally receives the next table number. Use `showTableNumber={false}` to print just the caption text. The rows contain exactly the cells the author supplies.
+
+```tsx
+<ds.table caption="Calculated pull-up current" showTableNumber={false}
+  testConditions="5 V across an ideal resistor"
+  columns={["Resistance (kΩ)", "Current (mA)"]}
+  rows={[[10, 0.5], [100, 0.05]]} />
+```
+
+### Characteristic plots
 
 A characteristic curve takes measured points and axis labels. Here the legend sits in the upper-right corner.
 
 ```tsx
-<ds.plot caption="Output sweep" legend="top_right" x={{ label: "Input (V)" }} y={{ label: "Output (V)" }}
+<ds.plot caption="Output sweep" legend="top_right"
+  xAxis={{ label: "Input (V)" }} yAxis={{ label: "Output (V)" }}
   series={[{ name: "Sweep 1", points: [[0, 0], [1, 0.8], [2, 1.7]] }]} />
 ```
 
@@ -87,6 +126,6 @@ const document: DatasheetsPropsInput["document"] = {
 const parsed = datasheetsProps.document.parse(document)
 ```
 
-`DatasheetsPropsInput` describes JSX inputs. `DatasheetsProps` includes parse-time defaults. React children pass through for core to compile. Resolving named targets, deriving pin geometry, laying out schematics, and generating the PDF belong to the compiler and renderers.
+`DatasheetsPropsInput` describes JSX inputs. `DatasheetsProps` includes parse-time defaults. Both are declared in TypeScript and checked against the validators. React children pass through for core to compile. Resolving named targets, deriving pin geometry, laying out schematics, and generating the PDF belong to the compiler and renderers.
 
-To adapt the private prototype to this proposal, use `ds.image` for an image, `minX` and `minY` for the region edges, and `latex` for equation source. A schematic needs only its children and accessible description. To show an internal circuit, supply `internalSchematicGroupByChip` and optionally `packageOutlineStyle`. Multiword enum values use snake case, including `technical_classic`, `pins_only`, `top_left` and `top_right`. Timing-diagram authoring is a separate proposal.
+To adapt the prototype, use `ds.image` for an image, `minX` and `minY` for region edges, and `latex` for equation source. A schematic needs only its children and accessible description. Move a chip’s internal parts into its `internalCircuit`, and write one `ds.pinstate` child for each annotated pin. Use `xAxis` and `yAxis` for plot axes. Multiword enum values use snake case, including `technical_classic`, `pins_only`, `top_left` and `top_right`. Timing-diagram authoring is a separate proposal.

@@ -10,13 +10,16 @@ import {
 import {
   datasheetImageProps,
   datasheetPinoutProps,
+  datasheetPinStateProps,
   datasheetPlotProps,
   datasheetSchematicProps,
 } from "./figures"
 import { datasheetTableProps } from "./table"
+import type { DatasheetsProps, DatasheetsPropsInput } from "./types"
 
 export * from "./figures"
 export * from "./table"
+export type * from "./types"
 
 export const datasheetDocumentProps = container.extend({
   part: nonEmptyString,
@@ -106,17 +109,13 @@ export const datasheetsProps = {
   table: datasheetTableProps,
   image: datasheetImageProps,
   schematic: datasheetSchematicProps,
+  pinstate: datasheetPinStateProps,
   plot: datasheetPlotProps,
   pinout: datasheetPinoutProps,
-} as const
-
-/** JSX inputs before defaults are applied, indexed by tag, e.g. DatasheetsPropsInput["section"]. */
-export type DatasheetsPropsInput = {
-  [K in keyof typeof datasheetsProps]: z.input<(typeof datasheetsProps)[K]>
+} as const satisfies {
+  [Tag in keyof DatasheetsPropsInput]: z.ZodType<
+    DatasheetsProps[Tag],
+    z.ZodTypeDef,
+    DatasheetsPropsInput[Tag]
+  >
 }
-/** Canonical parsed props, including documented defaults. */
-export type DatasheetsProps = {
-  [K in keyof typeof datasheetsProps]: z.output<(typeof datasheetsProps)[K]>
-}
-export type DatasheetDocumentPropsInput = DatasheetsPropsInput["document"]
-export type DatasheetDocumentProps = DatasheetsProps["document"]

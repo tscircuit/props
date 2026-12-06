@@ -4,8 +4,8 @@ import { nonEmptyString, named } from "./common"
 export const datasheetTableProps = named
   .extend({
     caption: nonEmptyString.optional(),
-    numbered: z.boolean().optional(),
-    condition: nonEmptyString.optional(),
+    showTableNumber: z.boolean().optional(),
+    testConditions: nonEmptyString.optional(),
     columns: z.array(nonEmptyString).min(1),
     rows: z.array(z.array(z.union([z.string(), z.number().finite()]))).min(1),
     /** Relative widths, one weight per column. */

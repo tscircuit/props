@@ -21,13 +21,15 @@ export default (
         columns={["Pin", "Name", "Function"]}
         rows={[[1, "GND", "Ground"], [4, "RESET", "Active-low reset"]]}
       />
-      <ds.schematic name="reset-pullup" appearance="print"
+      <ds.schematic name="reset-pullup"
         caption="Reset pull-up" alt="R1 connects the RESET input to VCC.">
         <chip name="U1" pinLabels={{ pin4: "RESET", pin8: "VCC" }} />
         <resistor name="R1" resistance="10k" />
         <trace from=".R1 > .pin1" to=".U1 > .VCC" />
         <trace from=".R1 > .pin2" to=".U1 > .RESET" />
       </ds.schematic>
+      <ds.equation latex={String.raw`I = \frac{V}{R}`}
+        alt="Current through the pull-up equals the voltage across it divided by its resistance." />
     </ds.section>
   </ds.document>
 )
@@ -40,20 +42,37 @@ export default (
 | `ds.document` | Part, title, ISO date, revision and optional source, author, logo or theme | Sets running header, page size and numbering. Defaults to letter, technical theme and decimal numbering. |
 | `ds.section`, `ds.header` | Titled children, optional stable name | Section contributes to the outline. Header groups material under an in-flow heading. |
 | `ds.contents`, `ds.ref` | Optional contents depth (default 2), reference target by name | Builds the contents and resolves references to numbered sections, tables and figures. |
-| `ds.page`, `ds.region` | Optional paper or running title, or a position in PDF points from the page's top left | Opts into a physical layout. Section, header, image, plot and schematic also accept a `region` prop. Otherwise content flows in source order. |
+| `ds.page`, `ds.region` | Optional paper or running title, or a region with `minX` (left edge) and `minY` (top edge) | Positions content in PDF points from the page's top-left corner. Section, header, image, plot and schematic also accept a `region` prop. Otherwise content flows in source order. |
 | `ds.columns`, `ds.group` | Children in reading order | Arranges column groups or keeps related material together. |
 | `ds.p`, `ds.code` | Inline text and formatting or a literal code string | Paragraphs accept `strong`, `em`, `code`, `sub`, `sup`, `a` and `ds.ref`. Use `tone="note"` for a note. |
-| `ds.list`, `ds.links`, `ds.equation` | List items, label/URL pairs, or TeX plus accessible text | Formats lists, links and equations. |
+| `ds.list`, `ds.links`, `ds.equation` | List items, link text and URLs, or LaTeX math in `latex` with a plain-language `alt` | Formats lists, links and equations. |
 | `ds.table` | Column headings and rows of strings/numbers, optional header spans, row groups, notes and caption | Typesets the table. Each row must match the number of columns. |
 | `ds.image` | Asset path, alternative text, optional caption | Fits an existing figure into the document. |
-| `ds.schematic` | Native circuit elements, alternative text and optional caption | Renders the circuit. Print appearance implies signal-flow layout unless explicitly overridden. Package expansion and pin-state annotations require signal-flow layout. |
+| `ds.schematic` | Native circuit elements, alternative text and optional caption | Lays out the circuit for print. Named groups can show a chip’s internal circuit, and `pinStates` can annotate a pin’s logic levels. |
 | `ds.pinout` | Pin tuples `[number, name, electrical type, function]` | Derives the dual-row pin view and its pin table. Defaults to top view with the table enabled. |
 | `ds.plot` | Two labeled axes and named series of numeric points | Fits omitted axis domains and ticks to the data. |
 
-For example, a characteristic curve needs only the measured points and axis labels.
+For a positioned page, `region={{ minX: 44, minY: 72, width: 240 }}` sets the left edge 44 points from the left of the page and the top edge 72 points below the top. Omit `minX` to use the page margin. The same coordinates work on `<ds.region>`.
+
+In this example `internalSchematicGroupByChip={{ U1: "bias" }}` draws the components in the `bias` group inside U1. The default `box` outline encloses them. Choose `pins_only` to draw the package pins around them without the box. The optional CSS color applies to the pin’s logic-state text and step symbol.
 
 ```tsx
-<ds.plot caption="Output sweep" x={{ label: "Input (V)" }} y={{ label: "Output (V)" }}
+<ds.schematic alt="U1 has a 10 kΩ pull-down on its select pin."
+  internalSchematicGroupByChip={{ U1: "bias" }} packageOutlineStyle="pins_only"
+  pinStates={[{ pin: "U1.SEL", low: "IN2", high: "IN1", color: "#b22222" }]}>
+  <chip name="U1" pinLabels={{ pin1: "SEL", pin2: "GND" }} />
+  <group name="bias">
+    <resistor name="R1" resistance="10k" />
+    <trace from=".U1 > .SEL" to=".R1 > .pin1" />
+    <trace from=".R1 > .pin2" to=".U1 > .GND" />
+  </group>
+</ds.schematic>
+```
+
+A characteristic curve takes measured points and axis labels. Here the legend sits in the upper-right corner.
+
+```tsx
+<ds.plot caption="Output sweep" legend="top_right" x={{ label: "Input (V)" }} y={{ label: "Output (V)" }}
   series={[{ name: "Sweep 1", points: [[0, 0], [1, 0.8], [2, 1.7]] }]} />
 ```
 
@@ -70,4 +89,4 @@ const parsed = datasheetsProps.document.parse(document)
 
 `DatasheetsPropsInput` describes JSX inputs. `DatasheetsProps` includes parse-time defaults. React children pass through for core to compile. Resolving named targets, deriving pin geometry, laying out schematics, and generating the PDF belong to the compiler and renderers.
 
-Existing upstream TSX is unaffected. Prototype authors can rename `ds.figure` to `ds.image` with the same image props. The prototype's optional symbol helpers compose standard schematic children and do not need public props tags. Timing-diagram authoring can be reviewed independently of this namespace.
+To adapt the private prototype to this proposal, use `ds.image` for an image, `minX` and `minY` for the region edges, and `latex` for equation source. A schematic needs only its children and accessible description. To show an internal circuit, supply `internalSchematicGroupByChip` and optionally `packageOutlineStyle`. Multiword enum values use snake case, including `technical_classic`, `pins_only`, `top_left` and `top_right`. Timing-diagram authoring is a separate proposal.

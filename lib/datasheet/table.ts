@@ -1,25 +1,30 @@
 import { z } from "zod"
-import { label, named } from "./common"
+import { nonEmptyString, named } from "./common"
 
 export const datasheetTableProps = named
   .extend({
-    caption: label.optional(),
+    caption: nonEmptyString.optional(),
     numbered: z.boolean().optional(),
-    condition: label.optional(),
-    columns: z.array(label).min(1),
+    condition: nonEmptyString.optional(),
+    columns: z.array(nonEmptyString).min(1),
     rows: z.array(z.array(z.union([z.string(), z.number().finite()]))).min(1),
     /** Relative widths, one weight per column. */
     widths: z.array(z.number().finite().positive()).optional(),
     /** Minimum printed row height in PDF points. */
     minRowHeight: z.number().finite().positive().optional(),
-    mergeColumns: z.array(label).optional(),
+    mergeColumns: z.array(nonEmptyString).optional(),
     groups: z
       .array(z.object({ title: z.string(), span: z.number().int().positive() }))
       .optional(),
     rowGroups: z
-      .array(z.object({ start: z.number().int().nonnegative(), title: label }))
+      .array(
+        z.object({
+          start: z.number().int().nonnegative(),
+          title: nonEmptyString,
+        }),
+      )
       .optional(),
-    notes: z.array(label).optional(),
+    notes: z.array(nonEmptyString).optional(),
   })
   .superRefine((table, ctx) => {
     const issue = (path: (string | number)[], message: string) =>

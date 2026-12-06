@@ -1,7 +1,7 @@
 import { z } from "zod"
-import { content, frame, label, named, region } from "./common"
+import { content, frame, nonEmptyString, named, region } from "./common"
 
-export const datasheetImageProps = frame.extend({ src: label })
+export const datasheetImageProps = frame.extend({ src: nonEmptyString })
 const finite = z.number().finite()
 const viewport = z
   .object({ minX: finite, minY: finite, maxX: finite, maxY: finite })
@@ -13,20 +13,22 @@ const viewport = z
 export const datasheetSchematicProps = frame
   .extend({
     children: content,
-    appearance: z.enum(["print", "standard"]).optional(),
-    layout: z.enum(["native", "signal-flow"]).optional(),
     showComponentValues: z.boolean().optional(),
     combineEquivalentPins: z.boolean().optional(),
-    /** Map a package designator to the name of its functional circuit group. */
-    expand: z.record(label, label).optional(),
-    packageOutline: z.enum(["box", "pins"]).optional(),
+    /** Draw the named group's circuit inside each chip, e.g. { U1: "die" }. */
+    internalSchematicGroupByChip: z
+      .record(nonEmptyString, nonEmptyString)
+      .optional(),
+    /** Surround the internal schematic with a box or show just the package pins. */
+    packageOutlineStyle: z.enum(["box", "pins_only"]).optional(),
     pinStates: z
       .array(
         z.object({
-          pin: label,
-          low: label,
-          high: label,
-          color: label.optional(),
+          pin: nonEmptyString,
+          low: nonEmptyString,
+          high: nonEmptyString,
+          /** CSS color for the high/low text and the step drawn next to the pin. */
+          color: z.string().trim().min(1).optional(),
         }),
       )
       .optional(),
@@ -34,41 +36,38 @@ export const datasheetSchematicProps = frame
     viewport: viewport.optional(),
     labelWeight: z.enum(["normal", "bold"]).optional(),
   })
-  .superRefine((s, ctx) => {
-    const layout =
-      s.layout ?? (s.appearance === "print" ? "signal-flow" : "native")
-    if (layout !== "signal-flow") {
-      for (const key of ["expand", "pinStates"] as const)
-        if (s[key] && Object.keys(s[key]).length)
-          ctx.addIssue({
-            code: "custom",
-            path: [key],
-            message: "This option requires signal-flow layout",
-          })
-    }
-    if (s.packageOutline && !Object.keys(s.expand ?? {}).length)
-      ctx.addIssue({
-        code: "custom",
-        path: ["packageOutline"],
-        message: "Select a package with expand first",
-      })
-  })
+  .refine(
+    (s) =>
+      !s.packageOutlineStyle ||
+      Object.keys(s.internalSchematicGroupByChip ?? {}).length > 0,
+    {
+      path: ["packageOutlineStyle"],
+      message: "Specify the chip and its internal schematic group first",
+    },
+  )
 
 export const datasheetPinoutProps = named.extend({
-  caption: label,
+  caption: nonEmptyString,
   /** [pin number, pin name, electrical type, function] */
   pins: z
-    .array(z.tuple([z.number().int().positive(), label, label, label]))
+    .array(
+      z.tuple([
+        z.number().int().positive(),
+        nonEmptyString,
+        nonEmptyString,
+        nonEmptyString,
+      ]),
+    )
     .min(2),
   view: z.enum(["top", "bottom"]).default("top"),
   outline: z.enum(["dip", "small_outline"]).optional(),
-  packageLabels: z.array(label).min(1).optional(),
+  packageLabels: z.array(nonEmptyString).min(1).optional(),
   numbered: z.boolean().optional(),
   showTable: z.boolean().default(true),
 })
 
 const axis = z.object({
-  label,
+  label: nonEmptyString,
   domain: z
     .tuple([finite, finite])
     .refine(([low, high]) => low < high, "Use an increasing domain")
@@ -76,18 +75,18 @@ const axis = z.object({
   ticks: z.array(finite).min(2).optional(),
 })
 export const datasheetPlotProps = named.extend({
-  caption: label,
+  caption: nonEmptyString,
   x: axis,
   y: axis,
   series: z
     .array(
       z.object({
-        name: label,
+        name: nonEmptyString,
         points: z.array(z.tuple([finite, finite])).min(2),
       }),
     )
     .min(1),
-  legend: z.enum(["below", "top-left", "top-right"]).optional(),
+  legend: z.enum(["below", "top_left", "top_right"]).optional(),
   numbered: z.boolean().optional(),
   region: region.optional(),
 })

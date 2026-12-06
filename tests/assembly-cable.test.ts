@@ -42,6 +42,8 @@ test("assembly.cable requires an identity and two nonempty endpoint strings", ()
   }
   for (const field of ["name", "from", "to"] as const) {
     for (const value of [undefined, "", "  ", null, 12, { x: 0, y: 0 }]) {
+      // A branched cable omits `to`; its assembly.cablebranch children state it.
+      if (field === "to" && value === undefined) continue
       expect(
         assemblyCableProps.safeParse({ ...valid, [field]: value }).success,
       ).toBe(false)

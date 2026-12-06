@@ -339,3 +339,75 @@ test("should parse schOrientation for diode", () => {
   const parsed = diodeProps.parse(raw)
   expect(parsed.schOrientation).toBe("horizontal")
 })
+
+test("should preserve avalanche flag and sync variant for all boolean shorthands", () => {
+  const variants = [
+    "standard",
+    "schottky",
+    "zener",
+    "avalanche",
+    "photo",
+    "tvs",
+  ] as const
+
+  for (const variant of variants) {
+    const parsed = diodeProps.parse({
+      name: "D1",
+      [variant]: true,
+    })
+
+    expect(parsed.variant).toBe(variant)
+    for (const flag of variants) {
+      expect(parsed[flag]).toBe(flag === variant)
+    }
+  }
+})
+
+test("should set the avalanche flag when variant is avalanche", () => {
+  const parsed = diodeProps.parse({
+    name: "D1",
+    variant: "avalanche",
+  })
+
+  expect(parsed.variant).toBe("avalanche")
+  expect(parsed.avalanche).toBe(true)
+  expect(parsed.standard).toBe(false)
+})
+
+test("should accept matching variant and boolean shorthand", () => {
+  const parsed = diodeProps.parse({
+    name: "D1",
+    variant: "avalanche",
+    avalanche: true,
+  })
+
+  expect(parsed.variant).toBe("avalanche")
+  expect(parsed.avalanche).toBe(true)
+  expect(parsed.standard).toBe(false)
+})
+
+test("should reject conflicting variant and boolean shorthand", () => {
+  expect(() => {
+    diodeProps.parse({
+      name: "D1",
+      variant: "zener",
+      schottky: true,
+    })
+  }).toThrow(z.ZodError)
+
+  expect(() => {
+    diodeProps.parse({
+      name: "D1",
+      variant: "standard",
+      avalanche: true,
+    })
+  }).toThrow(z.ZodError)
+
+  expect(() => {
+    diodeProps.parse({
+      name: "D1",
+      variant: "avalanche",
+      avalanche: false,
+    })
+  }).toThrow(z.ZodError)
+})

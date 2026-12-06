@@ -57,7 +57,7 @@ const diodeVariant = z.enum([
 export const diodeProps = commonComponentProps
   .extend({
     connections: connectionsProp.optional(),
-    variant: diodeVariant.optional().default("standard"),
+    variant: diodeVariant.optional(),
     standard: z.boolean().optional(),
     schottky: z.boolean().optional(),
     zener: z.boolean().optional(),
@@ -69,17 +69,9 @@ export const diodeProps = commonComponentProps
     pinLabels: diodePinLabelsProp.optional(),
   })
   .superRefine((data, ctx) => {
-    // Check if multiple boolean flags are set directly
-    const enabledFlags = [
-      data.standard,
-      data.schottky,
-      data.zener,
-      data.avalanche,
-      data.photo,
-      data.tvs,
-    ].filter(Boolean).length
+    const enabledFlags = diodeVariant.options.filter((flag) => data[flag])
 
-    if (enabledFlags > 1) {
+    if (enabledFlags.length > 1) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
         message: "Exactly one diode variant must be enabled",
@@ -87,50 +79,41 @@ export const diodeProps = commonComponentProps
       })
       return z.INVALID
     }
-  })
-  .transform((data) => {
-    // Set all variant flags to false initially
-    const result = {
-      ...data,
-      standard: false,
-      schottky: false,
-      zener: false,
-      avalanche: false,
-      photo: false,
-      tvs: false,
-    }
 
-    if (data.standard) result.standard = true
-    else if (data.schottky) result.schottky = true
-    else if (data.zener) result.zener = true
-    else if (data.photo) result.photo = true
-    else if (data.tvs) result.tvs = true
-    else {
-      switch (data.variant) {
-        case "standard":
-          result.standard = true
-          break
-        case "schottky":
-          result.schottky = true
-          break
-        case "zener":
-          result.zener = true
-          break
-        case "avalanche":
-          result.avalanche = true
-          break
-        case "photo":
-          result.photo = true
-          break
-        case "tvs":
-          result.tvs = true
-          break
-        default:
-          result.standard = true
+    if (data.variant !== undefined) {
+      if (enabledFlags.length === 1 && enabledFlags[0] !== data.variant) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: `Conflicting diode variant "${data.variant}" and "${enabledFlags[0]}" flag`,
+          path: ["variant"],
+        })
+        return z.INVALID
+      }
+
+      if (data[data.variant] === false) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: `Conflicting diode variant "${data.variant}" with ${data.variant}=false`,
+          path: [data.variant],
+        })
+        return z.INVALID
       }
     }
+  })
+  .transform((data) => {
+    const enabledFlag = diodeVariant.options.find((flag) => data[flag])
+    const resolvedVariant = enabledFlag ?? data.variant ?? "standard"
 
-    return result
+    return {
+      ...data,
+      variant: resolvedVariant,
+      standard: resolvedVariant === "standard",
+      schottky: resolvedVariant === "schottky",
+      zener: resolvedVariant === "zener",
+      avalanche: resolvedVariant === "avalanche",
+      photo: resolvedVariant === "photo",
+      tvs: resolvedVariant === "tvs",
+    }
   })
 
 export interface DiodeProps<PinLabel extends string = string>

@@ -81,7 +81,7 @@ test("an internal circuit can choose the enclosing package outline on its own ch
   ).toBe(false)
 })
 
-test("equivalent-pin display is independently selectable on an ordinary chip", () => {
+test("same-named pin display is independently selectable on an ordinary chip", () => {
   const pins: ChipProps = {
     name: "U1",
     pinLabels: { pin2: "VOUT", pin7: "VOUT" },
@@ -89,18 +89,18 @@ test("equivalent-pin display is independently selectable on an ordinary chip", (
   }
   const combined = chipProps.parse({
     ...pins,
-    schCombineEquivalentPins: true,
+    schCombineSameNamedPins: true,
   } satisfies ChipProps)
-  expect(combined.schCombineEquivalentPins).toBe(true)
+  expect(combined.schCombineSameNamedPins).toBe(true)
   expect(combined.internallyConnectedPins).toEqual([[2, 7]])
   expect(combined.pinLabels).toEqual(pins.pinLabels)
-  expect(chipProps.parse(pins).schCombineEquivalentPins).toBeUndefined()
+  expect(chipProps.parse(pins).schCombineSameNamedPins).toBeUndefined()
   expect(
-    chipProps.parse({ ...pins, schCombineEquivalentPins: false })
-      .schCombineEquivalentPins,
+    chipProps.parse({ ...pins, schCombineSameNamedPins: false })
+      .schCombineSameNamedPins,
   ).toBe(false)
   expect(
-    chipProps.safeParse({ ...pins, schCombineEquivalentPins: "true" }).success,
+    chipProps.safeParse({ ...pins, schCombineSameNamedPins: "true" }).success,
   ).toBe(false)
 })
 

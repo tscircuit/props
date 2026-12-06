@@ -1,7 +1,7 @@
 import type { ReactNode } from "react"
 
 type Content = Exclude<ReactNode, boolean | null | undefined>
-type Paper = "letter" | "a4"
+type PaperSize = "letter" | "a4"
 type Start = "flow" | "page"
 
 interface Named {
@@ -46,15 +46,17 @@ export interface DatasheetDocumentPropsInput extends Container {
   /** The running header uses the author's logo when supplied. */
   logo?: { src: string; alt: string; href?: string }
   source?: { code: string; edition: string; url: string }
-  paper?: Paper
-  theme?: "technical" | "technical_classic" | "tscircuit"
+  paperSize?: PaperSize
   sectionNumbering?: "decimal" | "none"
 }
 
-/** JSX inputs indexed by the element name, e.g. DatasheetsPropsInput["table"]. */
-export interface DatasheetsPropsInput {
+/** JSX inputs indexed by the element name, e.g. DatasheetPropsInput["table"]. */
+export interface DatasheetPropsInput {
   document: DatasheetDocumentPropsInput
-  page: Container & { paper?: Paper | "a4_landscape"; runningTitle?: string }
+  page: Container & {
+    paperSize?: PaperSize | "a4_landscape"
+    runningTitle?: string
+  }
   region: Container & Region
   section: Container & {
     title: string
@@ -142,17 +144,17 @@ type WithDefaults<Props, Keys extends keyof Props> = Props &
 
 export type DatasheetDocumentProps = WithDefaults<
   DatasheetDocumentPropsInput,
-  "paper" | "theme" | "sectionNumbering"
+  "paperSize" | "sectionNumbering"
 >
 
 /** Parsed props. Values supplied by validation defaults are always present. */
-export interface DatasheetsProps extends DatasheetsPropsInput {
+export interface DatasheetProps extends DatasheetPropsInput {
   document: DatasheetDocumentProps
-  section: WithDefaults<DatasheetsPropsInput["section"], "start">
-  contents: WithDefaults<DatasheetsPropsInput["contents"], "depth">
-  p: WithDefaults<DatasheetsPropsInput["p"], "tone">
-  list: WithDefaults<DatasheetsPropsInput["list"], "ordered">
-  image: WithDefaults<DatasheetsPropsInput["image"], "size">
-  schematic: WithDefaults<DatasheetsPropsInput["schematic"], "size">
-  pinout: WithDefaults<DatasheetsPropsInput["pinout"], "view" | "showTable">
+  section: WithDefaults<DatasheetPropsInput["section"], "start">
+  contents: WithDefaults<DatasheetPropsInput["contents"], "depth">
+  p: WithDefaults<DatasheetPropsInput["p"], "tone">
+  list: WithDefaults<DatasheetPropsInput["list"], "ordered">
+  image: WithDefaults<DatasheetPropsInput["image"], "size">
+  schematic: WithDefaults<DatasheetPropsInput["schematic"], "size">
+  pinout: WithDefaults<DatasheetPropsInput["pinout"], "view" | "showTable">
 }

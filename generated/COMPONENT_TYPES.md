@@ -2511,7 +2511,7 @@ export interface ChipPropsSU<
   schHeight?: Distance
   noSchematicRepresentation?: boolean
   schShowInternalCircuit?: boolean
-  schCombineEquivalentPins?: boolean
+  schCombineSameNamedPins?: boolean
   internallyConnectedPins?: (string | number)[][]
   externallyConnectedPins?: string[][]
   noConnect?: readonly PinLabel[] | PinLabel[]
@@ -2558,7 +2558,7 @@ export const chipProps = commonComponentProps.extend({
   schHeight: distance.optional(),
   noSchematicRepresentation: z.boolean().optional(),
   schShowInternalCircuit: z.boolean().optional().default(false),
-  schCombineEquivalentPins: z.boolean().optional(),
+  schCombineSameNamedPins: z.boolean().optional(),
   noConnect: noConnectProp.optional(),
   connections: connectionsProp.optional(),
   spiceModel: spicemodelElement.optional(),

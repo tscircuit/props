@@ -1350,7 +1350,7 @@ export interface ChipPropsSU<
    * side with the same label when only one is wired or annotated. Omit to
    * display each pin separately. Physical pin numbering stays the same.
    */
-  schCombineEquivalentPins?: boolean
+  schCombineSameNamedPins?: boolean
   internallyConnectedPins?: (string | number)[][]
   externallyConnectedPins?: string[][]
   /**
@@ -1721,27 +1721,29 @@ export interface DatasheetDocumentPropsInput extends Container {
   /** The running header uses the author's logo when supplied. */
   logo?: { src: string; alt: string; href?: string }
   source?: { code: string; edition: string; url: string }
-  paper?: Paper
-  theme?: "technical" | "technical_classic" | "tscircuit"
+  paperSize?: PaperSize
   sectionNumbering?: "decimal" | "none"
 }
 
 
-export interface DatasheetsProps extends DatasheetsPropsInput {
+export interface DatasheetProps extends DatasheetPropsInput {
   document: DatasheetDocumentProps
-  section: WithDefaults<DatasheetsPropsInput["section"], "start">
-  contents: WithDefaults<DatasheetsPropsInput["contents"], "depth">
-  p: WithDefaults<DatasheetsPropsInput["p"], "tone">
-  list: WithDefaults<DatasheetsPropsInput["list"], "ordered">
-  image: WithDefaults<DatasheetsPropsInput["image"], "size">
-  schematic: WithDefaults<DatasheetsPropsInput["schematic"], "size">
-  pinout: WithDefaults<DatasheetsPropsInput["pinout"], "view" | "showTable">
+  section: WithDefaults<DatasheetPropsInput["section"], "start">
+  contents: WithDefaults<DatasheetPropsInput["contents"], "depth">
+  p: WithDefaults<DatasheetPropsInput["p"], "tone">
+  list: WithDefaults<DatasheetPropsInput["list"], "ordered">
+  image: WithDefaults<DatasheetPropsInput["image"], "size">
+  schematic: WithDefaults<DatasheetPropsInput["schematic"], "size">
+  pinout: WithDefaults<DatasheetPropsInput["pinout"], "view" | "showTable">
 }
 
 
-export interface DatasheetsPropsInput {
+export interface DatasheetPropsInput {
   document: DatasheetDocumentPropsInput
-  page: Container & { paper?: Paper | "a4_landscape"; runningTitle?: string }
+  page: Container & {
+    paperSize?: PaperSize | "a4_landscape"
+    runningTitle?: string
+  }
   region: Container & Region
   section: Container & {
     title: string

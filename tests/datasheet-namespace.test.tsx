@@ -3,12 +3,13 @@ import { expectTypeOf } from "expect-type"
 import { createElement } from "react"
 import type { z } from "zod"
 import {
-  datasheetsProps as ds,
-  type DatasheetsProps,
-  type DatasheetsPropsInput,
+  datasheetHeaderProps,
+  datasheetProps as ds,
+  type DatasheetProps,
+  type DatasheetPropsInput,
 } from "../lib"
 
-const document: DatasheetsPropsInput["document"] = {
+const document: DatasheetPropsInput["document"] = {
   part: "NE555",
   title: "Timer",
   revision: "A",
@@ -19,20 +20,19 @@ test("the declared author and parsed types match every validator in both directi
   type SchemaInputs = { [K in keyof typeof ds]: z.input<(typeof ds)[K]> }
   type SchemaOutputs = { [K in keyof typeof ds]: z.output<(typeof ds)[K]> }
   type ElementKeys<T> = { -readonly [K in keyof T]: keyof T[K] }
-  expectTypeOf<ElementKeys<DatasheetsPropsInput>>().toEqualTypeOf<
+  expectTypeOf<ElementKeys<DatasheetPropsInput>>().toEqualTypeOf<
     ElementKeys<SchemaInputs>
   >()
-  expectTypeOf<DatasheetsPropsInput>().toMatchTypeOf<SchemaInputs>()
-  expectTypeOf<SchemaInputs>().toMatchTypeOf<DatasheetsPropsInput>()
-  expectTypeOf<DatasheetsProps>().toMatchTypeOf<SchemaOutputs>()
-  expectTypeOf<SchemaOutputs>().toMatchTypeOf<DatasheetsProps>()
+  expectTypeOf<DatasheetPropsInput>().toMatchTypeOf<SchemaInputs>()
+  expectTypeOf<SchemaInputs>().toMatchTypeOf<DatasheetPropsInput>()
+  expectTypeOf<DatasheetProps>().toMatchTypeOf<SchemaOutputs>()
+  expectTypeOf<SchemaOutputs>().toMatchTypeOf<DatasheetProps>()
 })
 
 test("document defaults are unbranded and the author controls the header", () => {
   expect(ds.document.parse(document)).toEqual({
     ...document,
-    paper: "letter",
-    theme: "technical",
+    paperSize: "letter",
     sectionNumbering: "decimal",
   })
   const logo = {
@@ -40,9 +40,8 @@ test("document defaults are unbranded and the author controls the header", () =>
     alt: "tscircuit",
     href: "https://tscircuit.com",
   }
-  expect(
-    ds.document.parse({ ...document, logo, theme: "tscircuit" }).logo,
-  ).toEqual(logo)
+  expect(ds.document.parse({ ...document, logo }).logo).toEqual(logo)
+  expectTypeOf<DatasheetPropsInput["document"]>().not.toHaveProperty("theme")
   expect(
     ds.document.safeParse({ ...document, date: "2026-02-30" }).success,
   ).toBe(false)
@@ -54,13 +53,28 @@ test("document defaults are unbranded and the author controls the header", () =>
   ).toBe(false)
 })
 
+test("paperSize sets the document default and permits a per-page landscape override", () => {
+  expect(ds.document.parse({ ...document, paperSize: "a4" }).paperSize).toBe(
+    "a4",
+  )
+  expect(ds.page.parse({}).paperSize).toBeUndefined()
+  expect(ds.page.parse({ paperSize: "a4_landscape" }).paperSize).toBe(
+    "a4_landscape",
+  )
+  expect(
+    ds.document.safeParse({ ...document, paperSize: "a4_landscape" }).success,
+  ).toBe(false)
+  expect(ds.page.safeParse({ paperSize: "letterhead" }).success).toBe(false)
+  expectTypeOf<DatasheetPropsInput["page"]>().not.toHaveProperty("paper")
+})
+
 test("a schematic takes native children directly and leaves chip presentation to its children", () => {
   const children = [
     createElement("chip", { name: "U1" }),
     createElement("resistor", { name: "R1", resistance: "10k" }),
   ]
   const plain = { children, alt: "U1 and R1" }
-  type Schematic = DatasheetsPropsInput["schematic"]
+  type Schematic = DatasheetPropsInput["schematic"]
   expectTypeOf<Schematic>().not.toHaveProperty("appearance")
   expectTypeOf<Schematic>().not.toHaveProperty("layout")
   expectTypeOf<Schematic>().not.toHaveProperty("internalSchematicGroupByChip")
@@ -77,7 +91,7 @@ test("a schematic takes native children directly and leaves chip presentation to
 })
 
 test("a pinstate child labels both levels at a pin and optionally colors the step", () => {
-  const state: DatasheetsPropsInput["pinstate"] = {
+  const state: DatasheetPropsInput["pinstate"] = {
     pin: "U1.PR1",
     lowLabel: "VIN2",
     highLabel: "VIN1",
@@ -98,18 +112,18 @@ test("a pinstate child labels both levels at a pin and optionally colors the ste
 })
 
 test("an equation preserves its LaTeX source and has a separate accessible description", () => {
-  const equation: DatasheetsPropsInput["equation"] = {
+  const equation: DatasheetPropsInput["equation"] = {
     latex: String.raw`I = \frac{V}{R}\ `,
     alt: "Voltage divided by resistance",
   }
   expect(ds.equation.parse(equation)).toEqual(equation)
-  expectTypeOf<DatasheetsPropsInput["equation"]>().not.toHaveProperty("tex")
+  expectTypeOf<DatasheetPropsInput["equation"]>().not.toHaveProperty("tex")
   for (const patch of [{ latex: "  " }, { latex: 10 }, { alt: "" }])
     expect(ds.equation.safeParse({ ...equation, ...patch }).success).toBe(false)
 })
 
 test("tables validate authored rows, groups and widths", () => {
-  const table: DatasheetsPropsInput["table"] = {
+  const table: DatasheetPropsInput["table"] = {
     caption: "Selected pins",
     showTableNumber: false,
     testConditions: "VCC = 5 V",
@@ -143,6 +157,7 @@ test("flow, positioned figures, references and plots accept author-level data", 
   expect(ds.section.parse({ title: "Setup" }).start).toBe("flow")
   const region = { minX: 40, minY: 80, width: 240 }
   expect(ds.region.parse(region)).toEqual(region)
+  expect(ds.header).toBe(datasheetHeaderProps)
   expect(ds.header.parse({ title: "Example", region }).region).toEqual(region)
   expect(ds.region.parse({ minY: 0 })).toEqual({ minY: 0 })
   expect(ds.region.safeParse({ x: 40, y: 80 }).success).toBe(false)
@@ -188,12 +203,6 @@ test("flow, positioned figures, references and plots accept author-level data", 
   expect(ds.plot.safeParse({ ...plot, legend: "top-right" }).success).toBe(
     false,
   )
-  expect(
-    ds.document.parse({ ...document, theme: "technical_classic" }).theme,
-  ).toBe("technical_classic")
-  expect(
-    ds.document.safeParse({ ...document, theme: "technical-classic" }).success,
-  ).toBe(false)
   expect(
     ds.plot.safeParse({ ...plot, xAxis: { label: "Input", domain: [1, 0] } })
       .success,

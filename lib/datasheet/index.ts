@@ -1,12 +1,14 @@
-import { z } from "zod"
+import type { z } from "zod"
 import {
-  container,
-  content,
-  nonEmptyString,
-  named,
-  region,
-  webUrl,
-} from "./common"
+  datasheetDocumentProps,
+  datasheetPageProps,
+  datasheetRegionProps,
+  datasheetSectionProps,
+  datasheetHeaderProps,
+  datasheetGroupProps,
+  datasheetColumnsProps,
+  datasheetContentsProps,
+} from "./document"
 import {
   datasheetImageProps,
   datasheetPinoutProps,
@@ -15,97 +17,38 @@ import {
   datasheetSchematicProps,
 } from "./figures"
 import { datasheetTableProps } from "./table"
-import type { DatasheetsProps, DatasheetsPropsInput } from "./types"
+import type { DatasheetProps, DatasheetPropsInput } from "./types"
+import {
+  datasheetParagraphProps,
+  datasheetReferenceProps,
+  datasheetCodeProps,
+  datasheetListProps,
+  datasheetLinksProps,
+  datasheetEquationProps,
+} from "./text"
 
+export * from "./document"
 export * from "./figures"
 export * from "./table"
+export * from "./text"
 export type * from "./types"
 
-export const datasheetDocumentProps = container.extend({
-  part: nonEmptyString,
-  title: nonEmptyString,
-  subtitle: nonEmptyString.optional(),
-  revision: nonEmptyString,
-  date: z.string().date(),
-  author: nonEmptyString.optional(),
-  /** Brand supplied by the author. Omitting logo leaves the running header unbranded. */
-  logo: z
-    .object({
-      src: nonEmptyString,
-      alt: nonEmptyString,
-      href: webUrl.optional(),
-    })
-    .optional(),
-  source: z
-    .object({ code: nonEmptyString, edition: nonEmptyString, url: webUrl })
-    .optional(),
-  paper: z.enum(["letter", "a4"]).default("letter"),
-  theme: z
-    .enum(["technical", "technical_classic", "tscircuit"])
-    .default("technical"),
-  sectionNumbering: z.enum(["decimal", "none"]).default("decimal"),
-})
-
-/** Author-facing validators for the lowercase datasheets namespace. Core supplies the JSX components. */
-export const datasheetsProps = {
+/** Author-facing validators for the lowercase datasheet namespace. Core supplies the JSX components. */
+export const datasheetProps = {
   document: datasheetDocumentProps,
-  page: container.extend({
-    paper: z.enum(["letter", "a4", "a4_landscape"]).optional(),
-    runningTitle: nonEmptyString.optional(),
-  }),
-  region: container.extend(region.shape),
-  section: container.extend({
-    title: nonEmptyString,
-    subtitle: nonEmptyString.optional(),
-    level: z.number().int().min(1).max(5).optional(),
-    start: z.enum(["flow", "page"]).default("flow"),
-    layout: z.enum(["packaging", "outline"]).optional(),
-    region: region.optional(),
-  }),
-  header: container.extend({
-    title: nonEmptyString,
-    region: region.optional(),
-  }),
-  group: container,
-  columns: container,
-  contents: named.extend({
-    depth: z.number().int().positive().default(2),
-    start: z.enum(["flow", "page"]).optional(),
-  }),
-  p: named.extend({
-    children: content,
-    tone: z.enum(["body", "note"]).default("body"),
-  }),
-  ref: z.object({ to: nonEmptyString, children: z.string().optional() }),
-  code: named.extend({ children: z.string().min(1) }),
-  list: named.extend({
-    ordered: z.boolean().default(false),
-    items: z
-      .array(
-        z.union([
-          nonEmptyString,
-          z.object({
-            text: nonEmptyString,
-            items: z.array(nonEmptyString).min(1),
-          }),
-        ]),
-      )
-      .min(1),
-  }),
-  links: named.extend({
-    items: z.array(z.tuple([nonEmptyString, webUrl])).min(1),
-  }),
-  equation: named.extend({
-    /** LaTeX math source without delimiters, e.g. String.raw`\frac{V}{R}`. */
-    latex: z
-      .string()
-      .refine(
-        (source) => source.trim().length > 0,
-        "Provide a LaTeX expression",
-      ),
-    /** Plain-language reading of the formula for assistive technology. */
-    alt: nonEmptyString,
-  }),
+  page: datasheetPageProps,
+  region: datasheetRegionProps,
+  section: datasheetSectionProps,
+  header: datasheetHeaderProps,
+  group: datasheetGroupProps,
+  columns: datasheetColumnsProps,
+  contents: datasheetContentsProps,
+  p: datasheetParagraphProps,
+  ref: datasheetReferenceProps,
+  code: datasheetCodeProps,
+  list: datasheetListProps,
+  links: datasheetLinksProps,
+  equation: datasheetEquationProps,
   table: datasheetTableProps,
   image: datasheetImageProps,
   schematic: datasheetSchematicProps,
@@ -113,9 +56,9 @@ export const datasheetsProps = {
   plot: datasheetPlotProps,
   pinout: datasheetPinoutProps,
 } as const satisfies {
-  [Tag in keyof DatasheetsPropsInput]: z.ZodType<
-    DatasheetsProps[Tag],
+  [Tag in keyof DatasheetPropsInput]: z.ZodType<
+    DatasheetProps[Tag],
     z.ZodTypeDef,
-    DatasheetsPropsInput[Tag]
+    DatasheetPropsInput[Tag]
   >
 }

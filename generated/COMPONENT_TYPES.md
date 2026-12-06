@@ -2511,6 +2511,7 @@ export interface ChipPropsSU<
   schHeight?: Distance
   noSchematicRepresentation?: boolean
   schShowInternalCircuit?: boolean
+  schCombineSameNamedPins?: boolean
   internallyConnectedPins?: (string | number)[][]
   externallyConnectedPins?: string[][]
   noConnect?: readonly PinLabel[] | PinLabel[]
@@ -2557,6 +2558,7 @@ export const chipProps = commonComponentProps.extend({
   schHeight: distance.optional(),
   noSchematicRepresentation: z.boolean().optional(),
   schShowInternalCircuit: z.boolean().optional().default(false),
+  schCombineSameNamedPins: z.boolean().optional(),
   noConnect: noConnectProp.optional(),
   connections: connectionsProp.optional(),
   spiceModel: spicemodelElement.optional(),
@@ -4033,9 +4035,12 @@ export const interconnectProps = commonComponentProps.extend({
  */
 export interface InternalCircuitProps {
   children?: ReactNode
+  schPackageOutlineStyle?: "box" | "pins_only"
 }
+/** When the chip shows this circuit, draw a package box or just its pins. */
 export const internalCircuitProps = z.object({
   children: z.custom<ReactNode>().optional(),
+  schPackageOutlineStyle: z.enum(["box", "pins_only"]).optional(),
 })
 ```
 

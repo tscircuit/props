@@ -74,6 +74,12 @@ export interface ChipPropsSU<
    * @default false
    */
   schShowInternalCircuit?: boolean
+  /**
+   * Group the displayed pin numbers of internally connected pins on the same
+   * side with the same label when only one is wired or annotated. Omit to
+   * display each pin separately. Physical pin numbering stays the same.
+   */
+  schCombineSameNamedPins?: boolean
   internallyConnectedPins?: (string | number)[][]
   externallyConnectedPins?: string[][]
   /**
@@ -191,6 +197,7 @@ export const chipProps = commonComponentProps.extend({
   schHeight: distance.optional(),
   noSchematicRepresentation: z.boolean().optional(),
   schShowInternalCircuit: z.boolean().optional().default(false),
+  schCombineSameNamedPins: z.boolean().optional(),
   noConnect: noConnectProp.optional(),
   connections: connectionsProp.optional(),
   spiceModel: spicemodelElement.optional(),

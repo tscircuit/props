@@ -8,10 +8,13 @@ import { z } from "zod"
  */
 export interface InternalCircuitProps {
   children?: ReactNode
+  /** When the chip shows this circuit, draw a package box or just its pins. */
+  schPackageOutlineStyle?: "box" | "pins_only"
 }
 
 export const internalCircuitProps = z.object({
   children: z.custom<ReactNode>().optional(),
+  schPackageOutlineStyle: z.enum(["box", "pins_only"]).optional(),
 })
 
 expectTypesMatch<InternalCircuitProps, z.input<typeof internalCircuitProps>>(

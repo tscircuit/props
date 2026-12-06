@@ -61,6 +61,49 @@ test("chip internalCircuit accepts an internalcircuit element", () => {
   )
 })
 
+test("an internal circuit can choose the enclosing package outline on its own chip", () => {
+  for (const style of ["box", "pins_only"] as const) {
+    const internalCircuit = <internalcircuit schPackageOutlineStyle={style} />
+    const chip: ChipProps = {
+      name: "U1",
+      schShowInternalCircuit: true,
+      internalCircuit,
+    }
+    expect(chipProps.parse(chip).internalCircuit).toBe(internalCircuit)
+    expect(
+      internalCircuitProps.parse(internalCircuit.props).schPackageOutlineStyle,
+    ).toBe(style)
+  }
+  expect(internalCircuitProps.parse({})).toEqual({})
+  expect(
+    internalCircuitProps.safeParse({ schPackageOutlineStyle: "pins-only" })
+      .success,
+  ).toBe(false)
+})
+
+test("same-named pin display is independently selectable on an ordinary chip", () => {
+  const pins: ChipProps = {
+    name: "U1",
+    pinLabels: { pin2: "VOUT", pin7: "VOUT" },
+    internallyConnectedPins: [[2, 7]],
+  }
+  const combined = chipProps.parse({
+    ...pins,
+    schCombineSameNamedPins: true,
+  } satisfies ChipProps)
+  expect(combined.schCombineSameNamedPins).toBe(true)
+  expect(combined.internallyConnectedPins).toEqual([[2, 7]])
+  expect(combined.pinLabels).toEqual(pins.pinLabels)
+  expect(chipProps.parse(pins).schCombineSameNamedPins).toBeUndefined()
+  expect(
+    chipProps.parse({ ...pins, schCombineSameNamedPins: false })
+      .schCombineSameNamedPins,
+  ).toBe(false)
+  expect(
+    chipProps.safeParse({ ...pins, schCombineSameNamedPins: "true" }).success,
+  ).toBe(false)
+})
+
 test("chip internalCircuit rejects a fragment without the wrapper", () => {
   expect(() =>
     chipProps.parse({

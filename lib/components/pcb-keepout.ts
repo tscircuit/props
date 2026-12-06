@@ -13,6 +13,8 @@ export const pcbKeepoutProps = z.union([
     allowTraces: z.boolean().optional(),
     /** Allow components and their pads/plated holes without keepout diagnostics. False or omitted retains enforcement; copper pours remain excluded. */
     allowPlacements: z.boolean().optional(),
+    /** Allow copper pours inside the keepout without clipping. False or omitted excludes copper pours. */
+    allowCopperPour: z.boolean().optional(),
     excludeRefs: z
       .array(z.string())
       .optional()
@@ -31,6 +33,8 @@ export const pcbKeepoutProps = z.union([
     allowTraces: z.boolean().optional(),
     /** Allow components and their pads/plated holes without keepout diagnostics. False or omitted retains enforcement; copper pours remain excluded. */
     allowPlacements: z.boolean().optional(),
+    /** Allow copper pours inside the keepout without clipping. False or omitted excludes copper pours. */
+    allowCopperPour: z.boolean().optional(),
     excludeRefs: z
       .array(z.string())
       .optional()

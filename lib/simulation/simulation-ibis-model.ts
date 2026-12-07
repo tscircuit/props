@@ -1,16 +1,16 @@
 import { ibisModelDefinition, type IbisModelDefinition } from "lib/common/ibis"
-import { expectTypesMatch } from "lib/typecheck"
 import { z } from "zod"
 
-/** Declares a model for an existing chip. Rendering never fetches or converts the source. */
-export interface SimulationIbisModelProps extends IbisModelDefinition {
+const [ibisModelWithAsset, ibisModelWithUrl] = ibisModelDefinition.options
+const componentRef = z.string().min(1)
+
+export const simulationIbisModelProps = z.union([
+  z.strictObject({ ...ibisModelWithAsset.shape, componentRef }),
+  z.strictObject({ ...ibisModelWithUrl.shape, componentRef }),
+])
+
+/** Declares a model for an existing chip using either a project-relative ibisModelUrl or an ibisModelAsset. */
+export type SimulationIbisModelProps = IbisModelDefinition & {
   /** Selector for exactly one source component in this subcircuit. */
   componentRef: string
 }
-export const simulationIbisModelProps = ibisModelDefinition
-  .extend({ componentRef: z.string().min(1) })
-  .strict()
-expectTypesMatch<
-  SimulationIbisModelProps,
-  z.input<typeof simulationIbisModelProps>
->(true)

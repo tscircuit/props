@@ -370,7 +370,6 @@ export const ibisPinReferences = z
     external: z.string().min(1).optional(),
   })
   .strict()
-/** Same location rules as circuit-json's simulation_ibis_model asset. */
 export const ibisModelAsset = asset.extend({
   project_relative_path: ibisAssetPath,
   url: z
@@ -379,19 +378,18 @@ export const ibisModelAsset = asset.extend({
     .regex(/^https?:\/\//i)
     .or(ibisAssetPath),
 })
-export const ibisModelDefinition = z.object({
-  ibisModelAsset,
-  ibisComponentName: z.string().min(1),
-  ibisPinNameToPortLabel: z
-    .record(z.string().min(1), z.string().min(1))
-    .refine((pins) => Object.keys(pins).length > 0),
-  ibisPinNameToModelName: z
-    .record(z.string().min(1), z.string().min(1))
-    .optional(),
-  ibisPinNameToReferencePortLabels: z
-    .record(z.string().min(1), ibisPinReferences)
-    .optional(),
-})
+export const ibisModelDefinition = z.union([
+  z.object({
+    ...ibisModelDefinitionShape,
+    ibisModelAsset,
+    ibisModelUrl: z.never().optional(),
+  }),
+  z.object({
+    ...ibisModelDefinitionShape,
+    ibisModelUrl,
+    ibisModelAsset: z.never().optional(),
+  }),
+])
 ```
 
 ### impedanceTarget
@@ -6718,8 +6716,12 @@ export const simulationEyeDiagramProps = z
 ### simulation-ibis-model
 
 ```typescript
-/** Declares a model for an existing chip. Rendering never fetches or converts the source. */
-export interface SimulationIbisModelProps extends IbisModelDefinition {
+export const simulationIbisModelProps = z.union([
+  z.strictObject({ ...ibisModelWithAsset.shape, componentRef }),
+  z.strictObject({ ...ibisModelWithUrl.shape, componentRef }),
+])
+/** Declares a model for an existing chip using either a project-relative ibisModelUrl or an ibisModelAsset. */
+export type SimulationIbisModelProps = IbisModelDefinition & {
   componentRef: string
 }
 ```

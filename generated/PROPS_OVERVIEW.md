@@ -2219,6 +2219,20 @@ export interface HoleWithPolygonPadPlatedHoleProps
 }
 
 
+export interface IbisModelDefinition {
+  /** Local .ibs file path relative to the project root. */
+  ibisModelUrl: string
+  /** Vendor [Component] name. */
+  ibisComponentName: string
+  /** Maps vendor pin numbers to chip port labels. */
+  ibisPinNameToPortLabel: Record<string, string>
+  /** Selects a [Model] for each pin that offers multiple choices. */
+  ibisPinNameToModelName?: Record<string, string>
+  /** Maps a pin's model references to port labels on the chip. */
+  ibisPinNameToReferencePortLabels?: Record<string, IbisPinReferences>
+}
+
+
 export interface ImplicitBreakoutBounds {
   readonly minX: number
   readonly maxX: number

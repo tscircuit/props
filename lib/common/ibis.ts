@@ -1,17 +1,12 @@
 import { z } from "zod"
-
-/** Same location rules as circuit-json's simulation_ibis_model asset. */
-const ibisAssetPath = z
-  .string()
-  .min(1)
-  .regex(/^(?!\s|[a-z][a-z\d+.-]*:|[/\\])[^\\\u0000-\u001f\u007f]+$/i)
+import { expectTypesMatch } from "lib/typecheck"
 
 /** Project-relative IBIS file path, optionally prefixed with "./". */
-const ibisModelUrl = z.string().refine((url) => {
+export const ibisModelUrl = z.string().refine((url) => {
   const path = url.replace(/^\.\//, "")
   return (
-    ibisAssetPath.safeParse(path).success &&
-    !path.includes(":") &&
+    path === path.trim() &&
+    !/[\\:?#\u0000-\u001f\u007f]/.test(path) &&
     path.split("/").every((part) => part && part !== "." && part !== "..")
   )
 }, "Expected a project-relative IBIS file path")
@@ -41,5 +36,17 @@ export const ibisModelDefinition = z.object({
     .record(z.string().min(1), ibisPinReferences)
     .optional(),
 })
-/** Vendor [Component] and [Pin] names are bound explicitly to this chip's ports. SI uses the typical corner and always simulates package parasitics. */
-export type IbisModelDefinition = z.input<typeof ibisModelDefinition>
+/** Binds a vendor IBIS model to the physical ports of a chip. */
+export interface IbisModelDefinition {
+  /** Local .ibs file path relative to the project root. */
+  ibisModelUrl: string
+  /** Vendor [Component] name. */
+  ibisComponentName: string
+  /** Maps vendor pin numbers to chip port labels. */
+  ibisPinNameToPortLabel: Record<string, string>
+  /** Selects a [Model] for each pin that offers multiple choices. */
+  ibisPinNameToModelName?: Record<string, string>
+  /** Maps a pin's model references to port labels on the chip. */
+  ibisPinNameToReferencePortLabels?: Record<string, IbisPinReferences>
+}
+expectTypesMatch<IbisModelDefinition, z.input<typeof ibisModelDefinition>>(true)

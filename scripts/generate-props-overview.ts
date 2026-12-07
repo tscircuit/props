@@ -1,6 +1,7 @@
 import fs from "node:fs"
 import path from "node:path"
 import { fileURLToPath } from "node:url"
+import ts from "typescript"
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 
@@ -23,42 +24,45 @@ function getAllTypeScriptFiles(dir: string): string[] {
   return files
 }
 
-// Extract exported interfaces from file content
-function extractInterfaces(content: string): string[] {
-  const interfaces: string[] = []
-  const lines = content.split("\n")
-  let currentInterface = ""
-  let isCapturing = false
-
-  for (const line of lines) {
-    if (line.startsWith("export interface") && !line.includes("@deprecated")) {
-      isCapturing = true
-      currentInterface = `${line}\n`
-    } else if (isCapturing) {
-      currentInterface += `${line}\n`
-      if (line === "}") {
-        interfaces.push(currentInterface)
-        isCapturing = false
-        currentInterface = ""
-      }
-    }
-  }
-
-  return interfaces
+function extractProps(content: string) {
+  const source = ts.createSourceFile(
+    "props.ts",
+    content,
+    ts.ScriptTarget.Latest,
+    true,
+  )
+  return source.statements
+    .filter((statement) => {
+      if (
+        !ts.isInterfaceDeclaration(statement) &&
+        !ts.isTypeAliasDeclaration(statement)
+      )
+        return false
+      const tags = ts.getJSDocTags(statement).map((tag) => tag.tagName.text)
+      return (
+        statement.modifiers?.some(
+          (modifier) => modifier.kind === ts.SyntaxKind.ExportKeyword,
+        ) &&
+        (ts.isInterfaceDeclaration(statement)
+          ? statement.getText(source).endsWith("\n}")
+          : tags.includes("public") && !tags.includes("deprecated"))
+      )
+    })
+    .map((statement) => statement.getText(source))
 }
 
 // Main execution
 const libDir = path.join(__dirname, "../lib")
 const files = getAllTypeScriptFiles(libDir).sort()
 
-const allInterfaces = files
+const allProps = files
   .flatMap((file) => {
     const content = fs.readFileSync(file, "utf8")
-    return extractInterfaces(content)
+    return extractProps(content)
   })
   .sort((a, b) => {
-    const nameA = /export interface\s+(\w+)/.exec(a)?.[1] || ""
-    const nameB = /export interface\s+(\w+)/.exec(b)?.[1] || ""
+    const nameA = /export (?:interface|type)\s+(\w+)/.exec(a)?.[1] || ""
+    const nameB = /export (?:interface|type)\s+(\w+)/.exec(b)?.[1] || ""
     return nameA.localeCompare(nameB)
   })
 
@@ -83,7 +87,8 @@ const validatedProps = chipProps.parse(unknownProps)
 ## Available Props
 
 \`\`\`ts
-${allInterfaces.join("\n\n")}
+${allProps.join("\n\n\n")}
+
 \`\`\`
 `
 

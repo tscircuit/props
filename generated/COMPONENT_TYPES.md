@@ -360,6 +360,15 @@ export type FootprintSoupElements = {
 ### ibis
 
 ```typescript
+/** Project-relative IBIS file path, optionally prefixed with "./". */
+export const ibisModelUrl = z.string().refine((url) => {
+  const path = url.replace(/^\.\//, "")
+  return (
+    path === path.trim() &&
+    !/[\\:?#\u0000-\u001f\u007f]/.test(path) &&
+    path.split("/").every((part) => part && part !== "." && part !== "..")
+  )
+}, "Expected a project-relative IBIS file path")
 /** Reference values are labels on the same chip, never inferred supply rails. */
 export const ibisPinReferences = z
   .object({
@@ -383,6 +392,14 @@ export const ibisModelDefinition = z.object({
     .record(z.string().min(1), ibisPinReferences)
     .optional(),
 })
+/** Binds a vendor IBIS model to the physical ports of a chip. */
+export interface IbisModelDefinition {
+  ibisModelUrl: string
+  ibisComponentName: string
+  ibisPinNameToPortLabel: Record<string, string>
+  ibisPinNameToModelName?: Record<string, string>
+  ibisPinNameToReferencePortLabels?: Record<string, IbisPinReferences>
+}
 ```
 
 ### impedanceTarget

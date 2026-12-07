@@ -371,7 +371,7 @@ export const ibisPinReferences = z
   })
   .strict()
 export const ibisModelDefinition = z.object({
-  ibisModelUrl,
+  ibisModelUrl: url,
   ibisComponentName: z.string().min(1),
   ibisPinNameToPortLabel: z
     .record(z.string().min(1), z.string().min(1))

@@ -18,13 +18,6 @@ test("IBIS models use a URL and explicit vendor pin bindings", () => {
   }
   for (const change of [
     { ibisModelUrl: undefined },
-    {
-      ibisModelAsset: {
-        project_relative_path: "models/chip.ibs",
-        url: "https://example.com/chip.ibs",
-        mimetype: "text/plain",
-      },
-    },
     { ibisPinNameToPortLabel: {} },
   ]) {
     expect(

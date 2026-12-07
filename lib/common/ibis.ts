@@ -3,15 +3,19 @@ import { expectTypesMatch } from "lib/typecheck"
 
 /** Project-relative IBIS file path, optionally prefixed with "./". */
 export const ibisModelUrl = z.string().refine((url) => {
-  const path = url.startsWith("./") ? url.slice(2) : url
+  let path = url
+  if (path.startsWith("./")) path = path.slice(2)
+  if (path !== path.trim()) return false
 
-  // Reject backslashes, URL punctuation, and ASCII control characters.
-  const hasInvalidCharacters = /[\\:?#\u0000-\u001f\u007f]/.test(path)
-  const hasInvalidSegment = path
+  for (const character of path) {
+    // ASCII control characters are codes 0–31 and 127.
+    const code = character.charCodeAt(0)
+    if (code < 32 || code === 127 || "\\:?#".includes(character)) return false
+  }
+
+  return path
     .split("/")
-    .some((segment) => segment === "" || segment === "." || segment === "..")
-
-  return path === path.trim() && !hasInvalidCharacters && !hasInvalidSegment
+    .every((segment) => segment !== "" && segment !== "." && segment !== "..")
 }, "Expected a project-relative IBIS file path")
 
 /** Reference values are labels on the same chip, never inferred supply rails. */

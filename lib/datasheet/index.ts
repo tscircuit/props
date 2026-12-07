@@ -17,6 +17,10 @@ import {
   datasheetSchematicProps,
 } from "./figures"
 import { datasheetTableProps } from "./table"
+import {
+  datasheetTimingDiagramProps,
+  datasheetTimingDiagramAnalogWaveformProps,
+} from "./timingdiagram"
 import type { DatasheetProps, DatasheetPropsInput } from "./types"
 import {
   datasheetParagraphProps,
@@ -30,6 +34,7 @@ import {
 export * from "./document"
 export * from "./figures"
 export * from "./table"
+export * from "./timingdiagram"
 export * from "./text"
 export type * from "./types"
 
@@ -55,6 +60,9 @@ export const datasheetProps = {
   pinstate: datasheetPinStateProps,
   plot: datasheetPlotProps,
   pinout: datasheetPinoutProps,
+  timingdiagram: Object.assign(datasheetTimingDiagramProps, {
+    analogwaveform: datasheetTimingDiagramAnalogWaveformProps,
+  }),
 } as const satisfies {
   [Tag in keyof DatasheetPropsInput]: z.ZodType<
     DatasheetProps[Tag],

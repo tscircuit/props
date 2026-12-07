@@ -1,4 +1,5 @@
 import type { ReactNode } from "react"
+import type { DatasheetTimingDiagramProps } from "./timingdiagram"
 
 type Content = Exclude<ReactNode, boolean | null | undefined>
 type PaperSize = "letter" | "a4"
@@ -53,6 +54,7 @@ export interface DatasheetDocumentPropsInput extends Container {
 /** JSX inputs indexed by the element name, e.g. DatasheetPropsInput["table"]. */
 export interface DatasheetPropsInput {
   document: DatasheetDocumentPropsInput
+  timingdiagram: DatasheetTimingDiagramProps
   page: Container & {
     paperSize?: PaperSize | "a4_landscape"
     runningTitle?: string

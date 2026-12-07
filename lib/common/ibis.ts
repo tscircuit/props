@@ -1,29 +1,6 @@
 import { url } from "lib/common/url"
 import { z } from "zod"
 
-function isProjectRelativeIbisPath(value: string) {
-  const path = value.startsWith("./") ? value.slice(2) : value
-  return (
-    path === path.trim() &&
-    !/[:?#]/.test(path) &&
-    path
-      .split("/")
-      .every((segment) => segment !== "" && segment !== "." && segment !== "..")
-  )
-}
-
-/** Reference values are labels on the same chip, never inferred supply rails. */
-export const ibisPinReferences = z
-  .object({
-    pullup: z.string().min(1).optional(),
-    pulldown: z.string().min(1).optional(),
-    powerClamp: z.string().min(1).optional(),
-    groundClamp: z.string().min(1).optional(),
-    external: z.string().min(1).optional(),
-  })
-  .strict()
-export type IbisPinReferences = z.input<typeof ibisPinReferences>
-
 /** Same location rules as circuit-json's simulation_ibis_model asset. */
 const ibisAssetPath = z
   .string()
@@ -36,10 +13,26 @@ const ibisLocation = z
   .regex(/^https?:\/\//i)
   .or(ibisAssetPath)
 
-const ibisModelLocation = ibisLocation.refine(
-  (value) => /^https?:\/\//i.test(value) || isProjectRelativeIbisPath(value),
-  "Expected an HTTP(S) URL or project-relative IBIS file path",
-)
+const ibisModelLocation = ibisLocation.refine((value) => {
+  if (/^https?:\/\//i.test(value)) return true
+  const path = value.startsWith("./") ? value.slice(2) : value
+  if (path !== path.trim() || /[:?#]/.test(path)) return false
+  return path
+    .split("/")
+    .every((segment) => segment !== "" && segment !== "." && segment !== "..")
+}, "Expected an HTTP(S) URL or project-relative IBIS file path")
+
+/** Reference values are labels on the same chip, never inferred supply rails. */
+export const ibisPinReferences = z
+  .object({
+    pullup: z.string().min(1).optional(),
+    pulldown: z.string().min(1).optional(),
+    powerClamp: z.string().min(1).optional(),
+    groundClamp: z.string().min(1).optional(),
+    external: z.string().min(1).optional(),
+  })
+  .strict()
+export type IbisPinReferences = z.input<typeof ibisPinReferences>
 
 /** Hosted IBIS URL or project-relative file path. */
 export const ibisModelUrl = url.pipe(ibisModelLocation)

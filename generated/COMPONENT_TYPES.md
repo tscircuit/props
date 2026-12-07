@@ -381,7 +381,7 @@ export const ibisModelAsset = asset.extend({
 })
 export const ibisModelDefinition = z.object({
   ibisModelAsset: ibisModelAsset.optional(),
-  ibisModelUrl: ibisModelUrl.optional(),
+  ibisModelUrl: url.optional(),
   ibisComponentName: z.string().min(1),
   ibisPinNameToPortLabel: z
     .record(z.string().min(1), z.string().min(1))

@@ -29,12 +29,12 @@ export const ibisModelAsset = asset.extend({
     .or(ibisAssetPath),
 })
 
-/** Hosted IBIS URL, project-relative path, or static-file import. */
-export const ibisModelUrl = url
+export { url as ibisModelUrl }
 
 export const ibisModelDefinition = z.object({
   ibisModelAsset: ibisModelAsset.optional(),
-  ibisModelUrl: ibisModelUrl.optional(),
+  /** Hosted IBIS URL, project-relative path, or static-file import. */
+  ibisModelUrl: url.optional(),
   ibisComponentName: z.string().min(1),
   ibisPinNameToPortLabel: z
     .record(z.string().min(1), z.string().min(1))

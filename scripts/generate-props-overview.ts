@@ -31,28 +31,37 @@ function extractProps(content: string) {
     ts.ScriptTarget.Latest,
     true,
   )
-  return source.statements
-    .filter((statement) => {
-      if (
-        !ts.isInterfaceDeclaration(statement) &&
-        !ts.isTypeAliasDeclaration(statement)
-      )
-        return false
-      const tags = ts.getJSDocTags(statement).map((tag) => tag.tagName.text)
-      return (
-        statement.modifiers?.some(
-          (modifier) => modifier.kind === ts.SyntaxKind.ExportKeyword,
-        ) &&
-        (ts.isInterfaceDeclaration(statement)
-          ? statement.getText(source).endsWith("\n}")
-          : tags.includes("public") && !tags.includes("deprecated"))
-      )
-    })
-    .map((statement) =>
-      ts.isTypeAliasDeclaration(statement)
-        ? statement.getFullText(source).trim()
-        : statement.getText(source),
+  const declarations: { name: string; text: string }[] = []
+  for (const statement of source.statements) {
+    if (
+      !ts.isInterfaceDeclaration(statement) &&
+      !ts.isTypeAliasDeclaration(statement)
     )
+      continue
+    if (
+      !statement.modifiers?.some(
+        (modifier) => modifier.kind === ts.SyntaxKind.ExportKeyword,
+      )
+    )
+      continue
+
+    if (ts.isInterfaceDeclaration(statement)) {
+      const text = statement.getText(source)
+      if (text.endsWith("\n}")) {
+        declarations.push({ name: statement.name.text, text })
+      }
+      continue
+    }
+
+    const tags = ts.getJSDocTags(statement).map((tag) => tag.tagName.text)
+    if (tags.includes("public") && !tags.includes("deprecated")) {
+      declarations.push({
+        name: statement.name.text,
+        text: statement.getFullText(source).trim(),
+      })
+    }
+  }
+  return declarations
 }
 
 // Main execution
@@ -64,11 +73,8 @@ const allProps = files
     const content = fs.readFileSync(file, "utf8")
     return extractProps(content)
   })
-  .sort((a, b) => {
-    const nameA = /export (?:interface|type)\s+(\w+)/.exec(a)?.[1] || ""
-    const nameB = /export (?:interface|type)\s+(\w+)/.exec(b)?.[1] || ""
-    return nameA.localeCompare(nameB)
-  })
+  .sort((a, b) => a.name.localeCompare(b.name))
+  .map(({ text }) => text)
 
 // Generate markdown content
 const template = `# @tscircuit/props Overview

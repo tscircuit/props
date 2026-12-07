@@ -8,7 +8,10 @@ test("IBIS declarations require a project-relative URL or an explicit asset", ()
     ibisComponentName: "DRIVER",
     ibisPinNameToPortLabel: { "1": "DQ" },
   }
-  for (const ibisModelUrl of ["models/chip.ibs", "./models/chip.ibs"]) {
+  for (const ibisModelUrl of [
+    "models/chip.ibs",
+    "./models/vendor files/chip.ibs",
+  ]) {
     const model = {
       ...bindings,
       ibisModelUrl,
@@ -37,6 +40,23 @@ test("IBIS declarations require a project-relative URL or an explicit asset", ()
       "./",
       ".//chip.ibs",
       "../chip.ibs",
+      "/models/chip.ibs",
+      "models/./chip.ibs",
+      "models/../chip.ibs",
+      "models//chip.ibs",
+      "models/chip.ibs/",
+      "models\\chip.ibs",
+      "C:/models/chip.ibs",
+      "models/a:b.ibs",
+      " models/chip.ibs",
+      "models/chip.ibs ",
+      "models/chip.ibs\u00a0",
+      "models/chip.ibs\n",
+      "models/chip.ibs\0",
+      "models/chip.ibs?v=1",
+      "models/chip.ibs#model",
+      "javascript:alert(1)",
+      "http://example.com/chip.ibs",
       "https://example.com/chip.ibs",
     ].map((ibisModelUrl) => ({ ...bindings, ibisModelUrl })),
   ]

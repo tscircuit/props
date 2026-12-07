@@ -4021,6 +4021,9 @@ export interface SimulationEyeDiagramProps {
 }
 
 
+export type SimulationIbisModelProps = z.input<typeof simulationIbisModelProps>
+
+
 export interface SolderJumperProps extends JumperProps {
   /**
    * Pins that are bridged with solder by default

@@ -2580,10 +2580,7 @@ export interface SimulationEyeDiagramProps {
 ### SimulationIbisModelProps `<simulation.ibismodel />`
 
 ```ts
-export type SimulationIbisModelProps = IbisModelDefinition & {
-  /** Selector for exactly one source component in this subcircuit. */
-  componentRef: string;
-};
+export type SimulationIbisModelProps = z.input<typeof simulationIbisModelProps>;
 ```
 
 [Source](https://github.com/tscircuit/props/blob/main/lib/simulation/simulation-ibis-model.ts)

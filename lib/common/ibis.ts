@@ -8,11 +8,11 @@ const ibisAssetPath = z
   .regex(/^(?!\s|[a-z][a-z\d+.-]*:|[/\\])[^\\\u0000-\u001f\u007f]+$/i)
 
 /** Project-relative IBIS file path, optionally prefixed with "./". */
-const ibisModelUrl = z.string().refine((url) => {
+export const ibisModelUrl = z.string().refine((url) => {
   const path = url.replace(/^\.\//, "")
   return (
-    ibisAssetPath.safeParse(path).success &&
-    !path.includes(":") &&
+    path === path.trim() &&
+    !/[\\:?#\u0000-\u001f\u007f]/.test(path) &&
     path.split("/").every((part) => part && part !== "." && part !== "..")
   )
 }, "Expected a project-relative IBIS file path")

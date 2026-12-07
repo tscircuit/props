@@ -6720,17 +6720,7 @@ export const simulationEyeDiagramProps = z
 ### simulation-ibis-model
 
 ```typescript
-/**
- * Attach an IBIS model to the chip selected by `componentRef`.
- * Rendering never fetches or converts the source.
- *
- * Use `ibisModelUrl` for a hosted .ibs URL or a project-relative .ibs path.
- * Provide exactly one of `ibisModelUrl` and the legacy `ibisModelAsset`.
- * Set `ibisComponentName` to the vendor [Component] name and
- * `ibisPinNameToPortLabel` to map vendor pin numbers to chip port labels.
- * Use `ibisPinNameToModelName` to select a model for a pin with several choices
- * and `ibisPinNameToReferencePortLabels` to bind its reference ports.
- */
+/** Declares a model for an existing chip. Rendering never fetches or converts the source. */
 export interface SimulationIbisModelProps extends IbisModelDefinition {
   componentRef: string
 }

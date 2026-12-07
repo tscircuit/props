@@ -21,10 +21,7 @@ const ibisProjectPath = z.string().refine((value) => {
 const ibisHttpUrl = z
   .string()
   .url()
-  .refine((value) => {
-    const lowerCase = value.toLowerCase()
-    return lowerCase.startsWith("https://") || lowerCase.startsWith("http://")
-  }, "Expected an HTTP(S) URL")
+  .refine((value) => /^https?:\/\//i.test(value), "Expected an HTTP(S) URL")
 
 /** Hosted IBIS URL or project-relative file path. */
 export const ibisModelUrl = url.pipe(ibisHttpUrl.or(ibisProjectPath))
@@ -73,9 +70,9 @@ export function refineIbisModelSource(
 
 export const ibisModelDefinition = z
   .object({
-    /** Legacy explicit asset. Can be used in place of ibisModelUrl. */
+    /** Legacy explicit asset. Use ibisModelUrl for a URL or path. */
     ibisModelAsset: ibisModelAsset.optional(),
-    /** Hosted IBIS URL or project-relative file path. */
+    /** Hosted IBIS URL or project-relative file path. Provide exactly one IBIS source. */
     ibisModelUrl: ibisModelUrl.optional(),
     ibisComponentName: z.string().min(1),
     ibisPinNameToPortLabel: z

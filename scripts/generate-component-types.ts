@@ -21,23 +21,6 @@ export function extractInterfaces(content: string): string[] {
 
   for (let lineIndex = 0; lineIndex < lines.length; lineIndex++) {
     const line = lines[lineIndex]!
-    if (
-      line.startsWith("export type ") &&
-      captureComments.includes("@public")
-    ) {
-      const alias = source.statements.find(
-        (statement) =>
-          ts.isTypeAliasDeclaration(statement) &&
-          source.getLineAndCharacterOfPosition(statement.getStart(source))
-            .line === lineIndex,
-      )
-      if (alias) {
-        interfaces.push(`${captureComments}${alias.getText(source)}\n`)
-        captureComments = ""
-        lineIndex = source.getLineAndCharacterOfPosition(alias.end).line
-        continue
-      }
-    }
     const typedExport = /export\s+(?:const|let|var)\s+(\w+)\s*:/.exec(line)
     if (typedExport && !line.includes("Input") && !line.includes("Inferred")) {
       const statement = declarations.find((statement) =>

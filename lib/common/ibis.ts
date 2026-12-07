@@ -1,33 +1,16 @@
 import { url } from "lib/common/url"
-import { expectTypesMatch } from "lib/typecheck"
 import { z } from "zod"
 
-const ibisProjectPath = z.string().refine((value) => {
-  let path = value
-  if (path.startsWith("./")) path = path.slice(2)
-  if (path !== path.trim()) return false
-
-  for (const character of path) {
-    // ASCII control characters are codes 0–31 and 127.
-    const code = character.charCodeAt(0)
-    if (code < 32 || code === 127 || "\\:?#".includes(character)) return false
-  }
-
-  return path
-    .split("/")
-    .every((segment) => segment !== "" && segment !== "." && segment !== "..")
-}, "Expected a project-relative IBIS file path")
-
-const ibisHttpUrl = z
-  .string()
-  .url()
-  .refine((value) => {
-    const lowerCase = value.toLowerCase()
-    return lowerCase.startsWith("https://") || lowerCase.startsWith("http://")
-  }, "Expected an HTTP(S) URL")
-
-/** Hosted IBIS URL or project-relative file path. */
-export const ibisModelUrl = url.pipe(ibisHttpUrl.or(ibisProjectPath))
+function isProjectRelativeIbisPath(value: string) {
+  const path = value.startsWith("./") ? value.slice(2) : value
+  return (
+    path === path.trim() &&
+    !/[:?#]/.test(path) &&
+    path
+      .split("/")
+      .every((segment) => segment !== "" && segment !== "." && segment !== "..")
+  )
+}
 
 /** Reference values are labels on the same chip, never inferred supply rails. */
 export const ibisPinReferences = z
@@ -40,6 +23,26 @@ export const ibisPinReferences = z
   })
   .strict()
 export type IbisPinReferences = z.input<typeof ibisPinReferences>
+
+/** Same location rules as circuit-json's simulation_ibis_model asset. */
+const ibisAssetPath = z
+  .string()
+  .min(1)
+  .regex(/^(?!\s|[a-z][a-z\d+.-]*:|[/\\])[^\\\u0000-\u001f\u007f]+$/i)
+
+const ibisLocation = z
+  .string()
+  .url()
+  .regex(/^https?:\/\//i)
+  .or(ibisAssetPath)
+
+const ibisModelLocation = ibisLocation.refine(
+  (value) => /^https?:\/\//i.test(value) || isProjectRelativeIbisPath(value),
+  "Expected an HTTP(S) URL or project-relative IBIS file path",
+)
+
+/** Hosted IBIS URL or project-relative file path. */
+export const ibisModelUrl = url.pipe(ibisModelLocation)
 
 export const ibisModelDefinition = z.object({
   ibisModelUrl,
@@ -54,17 +57,5 @@ export const ibisModelDefinition = z.object({
     .record(z.string().min(1), ibisPinReferences)
     .optional(),
 })
-/** Binds a vendor IBIS model to the physical ports of a chip. */
-export interface IbisModelDefinition {
-  /** Hosted .ibs URL or project-relative file path. */
-  ibisModelUrl: string
-  /** Vendor [Component] name. */
-  ibisComponentName: string
-  /** Maps vendor pin numbers to chip port labels. */
-  ibisPinNameToPortLabel: Record<string, string>
-  /** Selects a [Model] for each pin that offers multiple choices. */
-  ibisPinNameToModelName?: Record<string, string>
-  /** Maps a pin's model references to port labels on the chip. */
-  ibisPinNameToReferencePortLabels?: Record<string, IbisPinReferences>
-}
-expectTypesMatch<IbisModelDefinition, z.input<typeof ibisModelDefinition>>(true)
+/** Vendor [Component] and [Pin] names are bound explicitly to this chip's ports. SI uses the typical corner and always simulates package parasitics. */
+export type IbisModelDefinition = z.input<typeof ibisModelDefinition>

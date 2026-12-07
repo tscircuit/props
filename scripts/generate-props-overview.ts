@@ -1,7 +1,6 @@
 import fs from "node:fs"
 import path from "node:path"
 import { fileURLToPath } from "node:url"
-import ts from "typescript"
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 
@@ -24,57 +23,44 @@ function getAllTypeScriptFiles(dir: string): string[] {
   return files
 }
 
-function extractProps(content: string) {
-  const source = ts.createSourceFile(
-    "props.ts",
-    content,
-    ts.ScriptTarget.Latest,
-    true,
-  )
-  const declarations: { name: string; text: string }[] = []
-  for (const statement of source.statements) {
-    if (
-      !ts.isInterfaceDeclaration(statement) &&
-      !ts.isTypeAliasDeclaration(statement)
-    )
-      continue
-    if (
-      !statement.modifiers?.some(
-        (modifier) => modifier.kind === ts.SyntaxKind.ExportKeyword,
-      )
-    )
-      continue
+// Extract exported interfaces from file content
+function extractInterfaces(content: string): string[] {
+  const interfaces: string[] = []
+  const lines = content.split("\n")
+  let currentInterface = ""
+  let isCapturing = false
 
-    if (ts.isInterfaceDeclaration(statement)) {
-      const text = statement.getText(source)
-      if (text.endsWith("\n}")) {
-        declarations.push({ name: statement.name.text, text })
+  for (const line of lines) {
+    if (line.startsWith("export interface") && !line.includes("@deprecated")) {
+      isCapturing = true
+      currentInterface = `${line}\n`
+    } else if (isCapturing) {
+      currentInterface += `${line}\n`
+      if (line === "}") {
+        interfaces.push(currentInterface)
+        isCapturing = false
+        currentInterface = ""
       }
-      continue
-    }
-
-    const tags = ts.getJSDocTags(statement).map((tag) => tag.tagName.text)
-    if (tags.includes("public") && !tags.includes("deprecated")) {
-      declarations.push({
-        name: statement.name.text,
-        text: statement.getFullText(source).trim(),
-      })
     }
   }
-  return declarations
+
+  return interfaces
 }
 
 // Main execution
 const libDir = path.join(__dirname, "../lib")
 const files = getAllTypeScriptFiles(libDir).sort()
 
-const allProps = files
+const allInterfaces = files
   .flatMap((file) => {
     const content = fs.readFileSync(file, "utf8")
-    return extractProps(content)
+    return extractInterfaces(content)
   })
-  .sort((a, b) => a.name.localeCompare(b.name))
-  .map(({ text }) => text)
+  .sort((a, b) => {
+    const nameA = /export interface\s+(\w+)/.exec(a)?.[1] || ""
+    const nameB = /export interface\s+(\w+)/.exec(b)?.[1] || ""
+    return nameA.localeCompare(nameB)
+  })
 
 // Generate markdown content
 const template = `# @tscircuit/props Overview
@@ -97,8 +83,7 @@ const validatedProps = chipProps.parse(unknownProps)
 ## Available Props
 
 \`\`\`ts
-${allProps.join("\n\n\n")}
-
+${allInterfaces.join("\n\n")}
 \`\`\`
 `
 

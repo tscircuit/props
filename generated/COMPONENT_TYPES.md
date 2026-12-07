@@ -383,14 +383,6 @@ export const ibisModelDefinition = z.object({
     .record(z.string().min(1), ibisPinReferences)
     .optional(),
 })
-/** Binds a vendor IBIS model to the physical ports of a chip. */
-export interface IbisModelDefinition {
-  ibisModelUrl: string
-  ibisComponentName: string
-  ibisPinNameToPortLabel: Record<string, string>
-  ibisPinNameToModelName?: Record<string, string>
-  ibisPinNameToReferencePortLabels?: Record<string, IbisPinReferences>
-}
 ```
 
 ### impedanceTarget
@@ -6717,7 +6709,7 @@ export const simulationEyeDiagramProps = z
 ### simulation-ibis-model
 
 ```typescript
-/** Declares an IBIS model for an existing chip. */
+/** Declares a model for an existing chip. Rendering never fetches or converts the source. */
 export interface SimulationIbisModelProps extends IbisModelDefinition {
   componentRef: string
 }

@@ -370,17 +370,8 @@ export const ibisPinReferences = z
     external: z.string().min(1).optional(),
   })
   .strict()
-/** Same location rules as circuit-json's simulation_ibis_model asset. */
-export const ibisModelAsset = asset.extend({
-  project_relative_path: ibisAssetPath,
-  url: z
-    .string()
-    .url()
-    .regex(/^https?:\/\//i)
-    .or(ibisAssetPath),
-})
 export const ibisModelDefinition = z.object({
-  ibisModelAsset,
+  ibisModelUrl: url,
   ibisComponentName: z.string().min(1),
   ibisPinNameToPortLabel: z
     .record(z.string().min(1), z.string().min(1))

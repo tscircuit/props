@@ -1,13 +1,9 @@
 import { expect, test } from "bun:test"
 import { type SimulationIbisModelProps, simulationIbisModelProps } from "../lib"
-test("IBIS models use a shared asset and explicit vendor pin bindings", () => {
+test("IBIS models use a URL and explicit vendor pin bindings", () => {
   const model = {
     componentRef: ".U1",
-    ibisModelAsset: {
-      project_relative_path: "models/chip.ibs",
-      url: "https://example.com/chip.ibs",
-      mimetype: "text/plain",
-    },
+    ibisModelUrl: "models/chip.ibs",
     ibisComponentName: "DRIVER",
     ibisPinNameToPortLabel: { "1": "pin1" },
   } satisfies SimulationIbisModelProps
@@ -21,11 +17,26 @@ test("IBIS models use a shared asset and explicit vendor pin bindings", () => {
     ).toBe(false)
   }
   for (const change of [
-    { ibisModelAsset: { url: model.ibisModelAsset.url } },
+    { ibisModelUrl: undefined },
     { ibisPinNameToPortLabel: {} },
   ]) {
     expect(
       simulationIbisModelProps.safeParse({ ...model, ...change }).success,
     ).toBe(false)
   }
+  for (const ibisModelUrl of [
+    "models/chip.ibs",
+    "./models/vendor files/chip.ibs",
+    "https://example.com/chip.ibs",
+    "http://example.com/chip.ibs?version=2",
+  ]) {
+    const withUrl = { ...model, ibisModelUrl }
+    expect(simulationIbisModelProps.parse(withUrl)).toEqual(withUrl)
+  }
+  expect(
+    simulationIbisModelProps.parse({
+      ...model,
+      ibisModelUrl: { default: "/assets/chip.ibs" },
+    }),
+  ).toEqual({ ...model, ibisModelUrl: "/assets/chip.ibs" })
 })

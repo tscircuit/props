@@ -2220,7 +2220,7 @@ export interface HoleWithPolygonPadPlatedHoleProps
 
 
 export interface IbisModelDefinition {
-  /** Local .ibs file path relative to the project root. */
+  /** Hosted .ibs URL or project-relative file path. */
   ibisModelUrl: string
   /** Vendor [Component] name. */
   ibisComponentName: string

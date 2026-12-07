@@ -1,9 +1,9 @@
-import { z } from "zod"
+import { url } from "lib/common/url"
 import { expectTypesMatch } from "lib/typecheck"
+import { z } from "zod"
 
-/** Project-relative IBIS file path, optionally prefixed with "./". */
-export const ibisModelUrl = z.string().refine((url) => {
-  let path = url
+const ibisProjectPath = z.string().refine((value) => {
+  let path = value
   if (path.startsWith("./")) path = path.slice(2)
   if (path !== path.trim()) return false
 
@@ -17,6 +17,17 @@ export const ibisModelUrl = z.string().refine((url) => {
     .split("/")
     .every((segment) => segment !== "" && segment !== "." && segment !== "..")
 }, "Expected a project-relative IBIS file path")
+
+const ibisHttpUrl = z
+  .string()
+  .url()
+  .refine((value) => {
+    const lowerCase = value.toLowerCase()
+    return lowerCase.startsWith("https://") || lowerCase.startsWith("http://")
+  }, "Expected an HTTP(S) URL")
+
+/** Hosted IBIS URL or project-relative file path. */
+export const ibisModelUrl = url.pipe(ibisHttpUrl.or(ibisProjectPath))
 
 /** Reference values are labels on the same chip, never inferred supply rails. */
 export const ibisPinReferences = z
@@ -45,7 +56,7 @@ export const ibisModelDefinition = z.object({
 })
 /** Binds a vendor IBIS model to the physical ports of a chip. */
 export interface IbisModelDefinition {
-  /** Local .ibs file path relative to the project root. */
+  /** Hosted .ibs URL or project-relative file path. */
   ibisModelUrl: string
   /** Vendor [Component] name. */
   ibisComponentName: string

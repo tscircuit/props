@@ -360,22 +360,6 @@ export type FootprintSoupElements = {
 ### ibis
 
 ```typescript
-/** Project-relative IBIS file path, optionally prefixed with "./". */
-export const ibisModelUrl = z.string().refine((url) => {
-  let path = url
-  if (path.startsWith("./")) path = path.slice(2)
-  if (path !== path.trim()) return false
-
-  for (const character of path) {
-    // ASCII control characters are codes 0–31 and 127.
-    const code = character.charCodeAt(0)
-    if (code < 32 || code === 127 || "\\:?#".includes(character)) return false
-  }
-
-  return path
-    .split("/")
-    .every((segment) => segment !== "" && segment !== "." && segment !== "..")
-}, "Expected a project-relative IBIS file path")
 /** Reference values are labels on the same chip, never inferred supply rails. */
 export const ibisPinReferences = z
   .object({
@@ -6733,7 +6717,7 @@ export const simulationEyeDiagramProps = z
 ### simulation-ibis-model
 
 ```typescript
-/** Declares a local IBIS model for an existing chip. */
+/** Declares an IBIS model for an existing chip. */
 export interface SimulationIbisModelProps extends IbisModelDefinition {
   componentRef: string
 }

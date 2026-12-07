@@ -1,6 +1,7 @@
-import { asset } from "circuit-json"
 import { url } from "lib/common/url"
 import { z } from "zod"
+
+export { url as ibisModelUrl }
 
 /** Reference values are labels on the same chip, never inferred supply rails. */
 export const ibisPinReferences = z
@@ -14,27 +15,9 @@ export const ibisPinReferences = z
   .strict()
 export type IbisPinReferences = z.input<typeof ibisPinReferences>
 
-/** Same location rules as circuit-json's simulation_ibis_model asset. */
-const ibisAssetPath = z
-  .string()
-  .min(1)
-  .regex(/^(?!\s|[a-z][a-z\d+.-]*:|[/\\])[^\\\u0000-\u001f\u007f]+$/i)
-
-export const ibisModelAsset = asset.extend({
-  project_relative_path: ibisAssetPath,
-  url: z
-    .string()
-    .url()
-    .regex(/^https?:\/\//i)
-    .or(ibisAssetPath),
-})
-
-export { url as ibisModelUrl }
-
 export const ibisModelDefinition = z.object({
-  ibisModelAsset: ibisModelAsset.optional(),
   /** Hosted IBIS URL, project-relative path, or static-file import. */
-  ibisModelUrl: url.optional(),
+  ibisModelUrl: url,
   ibisComponentName: z.string().min(1),
   ibisPinNameToPortLabel: z
     .record(z.string().min(1), z.string().min(1))

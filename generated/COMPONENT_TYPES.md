@@ -360,22 +360,6 @@ export type FootprintSoupElements = {
 ### ibis
 
 ```typescript
-/** Project-relative IBIS file path, optionally prefixed with "./". */
-export const ibisModelUrl = z.string().refine((url) => {
-  let path = url
-  if (path.startsWith("./")) path = path.slice(2)
-  if (path !== path.trim()) return false
-
-  for (const character of path) {
-    // ASCII control characters are codes 0–31 and 127.
-    const code = character.charCodeAt(0)
-    if (code < 32 || code === 127 || "\\:?#".includes(character)) return false
-  }
-
-  return path
-    .split("/")
-    .every((segment) => segment !== "" && segment !== "." && segment !== "..")
-}, "Expected a project-relative IBIS file path")
 /** Reference values are labels on the same chip, never inferred supply rails. */
 export const ibisPinReferences = z
   .object({
@@ -6740,8 +6724,8 @@ export const simulationIbisModelProps = z.union([
 /**
  * Attach an IBIS model to the chip selected by `componentRef`.
  *
- * Use `ibisModelUrl` for a project-relative .ibs path or `ibisModelAsset`
- * for the legacy asset object. Set only one of the two.
+ * Use `ibisModelUrl` for a hosted .ibs URL or a project-relative .ibs path.
+ * Set only one of `ibisModelUrl` and the legacy `ibisModelAsset`.
  * Set `ibisComponentName` to the vendor [Component] name and
  * `ibisPinNameToPortLabel` to map vendor pin numbers to chip port labels.
  * Use `ibisPinNameToModelName` to select a model for a pin with several choices

@@ -2,7 +2,7 @@ import { expect, test } from "bun:test"
 import { expectTypeOf } from "expect-type"
 import { type SimulationIbisModelProps, simulationIbisModelProps } from "../lib"
 
-test("IBIS declarations require a project-relative URL or an explicit asset", () => {
+test("IBIS declarations accept a project-relative path, hosted URL, or explicit asset", () => {
   const bindings = {
     componentRef: ".U1",
     ibisComponentName: "DRIVER",
@@ -11,6 +11,8 @@ test("IBIS declarations require a project-relative URL or an explicit asset", ()
   for (const ibisModelUrl of [
     "models/chip.ibs",
     "./models/vendor files/chip.ibs",
+    "https://example.com/chip.ibs",
+    "http://example.com/chip.ibs?version=2",
   ]) {
     const model = {
       ...bindings,
@@ -56,8 +58,9 @@ test("IBIS declarations require a project-relative URL or an explicit asset", ()
       "models/chip.ibs?v=1",
       "models/chip.ibs#model",
       "javascript:alert(1)",
-      "http://example.com/chip.ibs",
-      "https://example.com/chip.ibs",
+      "file:///models/chip.ibs",
+      "//example.com/chip.ibs",
+      "https://",
     ].map((ibisModelUrl) => ({ ...bindings, ibisModelUrl })),
   ]
   for (const model of invalidModels) {

@@ -1,9 +1,9 @@
 import { asset } from "circuit-json"
+import { url } from "lib/common/url"
 import { z } from "zod"
 
-/** Project-relative IBIS file path, optionally prefixed with "./". */
-export const ibisModelUrl = z.string().refine((url) => {
-  let path = url
+const ibisProjectPath = z.string().refine((value) => {
+  let path = value
   if (path.startsWith("./")) path = path.slice(2)
   if (path !== path.trim()) return false
 
@@ -17,6 +17,17 @@ export const ibisModelUrl = z.string().refine((url) => {
     .split("/")
     .every((segment) => segment !== "" && segment !== "." && segment !== "..")
 }, "Expected a project-relative IBIS file path")
+
+const ibisHttpUrl = z
+  .string()
+  .url()
+  .refine((value) => {
+    const lowerCase = value.toLowerCase()
+    return lowerCase.startsWith("https://") || lowerCase.startsWith("http://")
+  }, "Expected an HTTP(S) URL")
+
+/** Hosted IBIS URL or project-relative file path. */
+export const ibisModelUrl = url.pipe(ibisHttpUrl.or(ibisProjectPath))
 
 /** Reference values are labels on the same chip, never inferred supply rails. */
 export const ibisPinReferences = z

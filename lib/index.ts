@@ -81,13 +81,7 @@ export * from "./components/push-button"
 export * from "./components/subcircuit"
 export * from "./components/analogsimulation"
 export * from "./components/analogtransientsimulation"
-export {
-  type IbisModelDefinition,
-  type IbisPinReferences,
-  ibisModelDefinition,
-  ibisModelUrl,
-  ibisPinReferences,
-} from "./common/ibis"
+export * from "./common/ibis"
 export * from "./components/analogdigitalstimulus"
 export * from "./components/analogdcoperatingpointsimulation"
 export * from "./components/analogdcsweepsimulation"

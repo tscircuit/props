@@ -1,4 +1,4 @@
-import { type IbisModelDefinition, ibisModelDefinition } from "lib/common/ibis"
+import { ibisModelDefinition, type IbisModelDefinition } from "lib/common/ibis"
 import { expectTypesMatch } from "lib/typecheck"
 import { z } from "zod"
 

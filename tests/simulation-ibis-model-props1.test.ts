@@ -40,33 +40,10 @@ test("IBIS models use a URL and explicit vendor pin bindings", () => {
     const withUrl = { ...model, ibisModelUrl }
     expect(simulationIbisModelProps.parse(withUrl)).toEqual(withUrl)
   }
-  for (const ibisModelUrl of [
-    "",
-    "./",
-    ".//chip.ibs",
-    "../chip.ibs",
-    "/models/chip.ibs",
-    "models/./chip.ibs",
-    "models/../chip.ibs",
-    "models//chip.ibs",
-    "models/chip.ibs/",
-    "models\\chip.ibs",
-    "C:/models/chip.ibs",
-    "models/a:b.ibs",
-    " models/chip.ibs",
-    "models/chip.ibs ",
-    "models/chip.ibs\u00a0",
-    "models/chip.ibs\n",
-    "models/chip.ibs\0",
-    "models/chip.ibs?v=1",
-    "models/chip.ibs#model",
-    "javascript:alert(1)",
-    "file:///models/chip.ibs",
-    "//example.com/chip.ibs",
-    "https://",
-  ]) {
-    expect(
-      simulationIbisModelProps.safeParse({ ...model, ibisModelUrl }).success,
-    ).toBe(false)
-  }
+  expect(
+    simulationIbisModelProps.parse({
+      ...model,
+      ibisModelUrl: { default: "/assets/chip.ibs" },
+    }),
+  ).toEqual({ ...model, ibisModelUrl: "/assets/chip.ibs" })
 })

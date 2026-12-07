@@ -6670,6 +6670,7 @@ export interface PcbTransientChannelSimulationProps {
   bitRate: string | number
   duration?: string | number
   allowUnroutedTraces?: boolean
+  nearbyCopperInclusionDistance?: Distance
   aggressorPattern?: string
   aggressorDisabled?: boolean
   children?: ReactNode
@@ -6681,6 +6682,9 @@ export const pcbTransientChannelSimulationProps = z
     bitRate: signalBitRate,
     duration: signalDurationOrUi.optional(),
     allowUnroutedTraces: z.boolean().default(false),
+    nearbyCopperInclusionDistance: distance
+      .pipe(z.number().nonnegative().finite())
+      .optional(),
     aggressorPattern: z.string().trim().min(1).optional(),
     aggressorDisabled: z.boolean().optional(),
     children: z.custom<ReactNode>().optional(),

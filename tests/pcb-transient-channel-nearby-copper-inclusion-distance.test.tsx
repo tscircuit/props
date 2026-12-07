@@ -10,34 +10,44 @@ const simulation = {
 }
 
 test.each([
+  [0, 0],
+  ["0mm", 0],
   ["1mm", 1],
   [1, 1],
   [" 750µm ", 0.75],
   ["10mil", 0.254],
-] as const)(
+] satisfies Array<
+  [PcbTransientChannelSimulationProps["nearbyCopperInclusionDistance"], number]
+>)(
   "a transient channel simulation normalizes %p to %p mm",
   (distance, millimeters) => {
     const element = (
       <simulation.pcbtransientchannelsimulation
         bitRate="50Mbps"
-        nearbyCopperDistance={distance}
+        nearbyCopperInclusionDistance={distance}
       />
     )
 
     expect(
       pcbTransientChannelSimulationProps.parse(element.props),
-    ).toHaveProperty("nearbyCopperDistance", millimeters)
+    ).toHaveProperty("nearbyCopperInclusionDistance", millimeters)
   },
 )
 
-test.each([0, -1, Infinity, NaN, "0mm", "-1mm", "1e999mm"])(
+test.each([-1, Infinity, NaN, "-1mm", "1e999mm"])(
   "a transient channel simulation rejects invalid nearby copper distance %p",
-  (nearbyCopperDistance) => {
+  (nearbyCopperInclusionDistance) => {
     expect(
       pcbTransientChannelSimulationProps.safeParse({
         bitRate: "50Mbps",
-        nearbyCopperDistance,
+        nearbyCopperInclusionDistance,
       }).success,
     ).toBe(false)
   },
 )
+
+test("omitting the nearby copper inclusion distance leaves the simulator default", () => {
+  expect(
+    pcbTransientChannelSimulationProps.parse({ bitRate: "50Mbps" }),
+  ).not.toHaveProperty("nearbyCopperInclusionDistance")
+})

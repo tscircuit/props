@@ -379,21 +379,21 @@ export const ibisModelAsset = asset.extend({
     .regex(/^https?:\/\//i)
     .or(ibisAssetPath),
 })
-export const ibisModelDefinition = z
-  .object({
-    ibisModelAsset: ibisModelAsset.optional(),
-    ibisModelUrl: ibisModelUrl.optional(),
-    ibisComponentName: z.string().min(1),
-    ibisPinNameToPortLabel: z
-      .record(z.string().min(1), z.string().min(1))
-      .refine((pins) => Object.keys(pins).length > 0),
-    ibisPinNameToModelName: z
-      .record(z.string().min(1), z.string().min(1))
-      .optional(),
-    ibisPinNameToReferencePortLabels: z
-      .record(z.string().min(1), ibisPinReferences)
-      .optional(),
-  })
+/** Shared IBIS fields. Provide exactly one of ibisModelUrl and ibisModelAsset. */
+export const ibisModelDefinitionBase = z.object({
+  ibisModelAsset: ibisModelAsset.optional(),
+  ibisModelUrl: ibisModelUrl.optional(),
+  ibisComponentName: z.string().min(1),
+  ibisPinNameToPortLabel: z
+    .record(z.string().min(1), z.string().min(1))
+    .refine((pins) => Object.keys(pins).length > 0),
+  ibisPinNameToModelName: z
+    .record(z.string().min(1), z.string().min(1))
+    .optional(),
+  ibisPinNameToReferencePortLabels: z
+    .record(z.string().min(1), ibisPinReferences)
+    .optional(),
+})
 ```
 
 ### impedanceTarget

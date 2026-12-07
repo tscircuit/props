@@ -1,6 +1,6 @@
 import {
   type IbisModelDefinition,
-  ibisModelDefinition,
+  ibisModelDefinitionBase,
   refineIbisModelSource,
 } from "lib/common/ibis"
 import { expectTypesMatch } from "lib/typecheck"
@@ -11,8 +11,7 @@ export interface SimulationIbisModelProps extends IbisModelDefinition {
   /** Selector for exactly one source component in this subcircuit. */
   componentRef: string
 }
-export const simulationIbisModelProps = ibisModelDefinition
-  .innerType()
+export const simulationIbisModelProps = ibisModelDefinitionBase
   .extend({ componentRef: z.string().min(1) })
   .strict()
   .superRefine(refineIbisModelSource)

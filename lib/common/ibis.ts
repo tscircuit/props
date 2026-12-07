@@ -2,30 +2,6 @@ import { asset } from "circuit-json"
 import { url } from "lib/common/url"
 import { z } from "zod"
 
-const ibisProjectPath = z.string().refine((value) => {
-  let path = value
-  if (path.startsWith("./")) path = path.slice(2)
-  if (path !== path.trim()) return false
-
-  for (const character of path) {
-    // ASCII control characters are codes 0–31 and 127.
-    const code = character.charCodeAt(0)
-    if (code < 32 || code === 127 || "\\:?#".includes(character)) return false
-  }
-
-  return path
-    .split("/")
-    .every((segment) => segment !== "" && segment !== "." && segment !== "..")
-}, "Expected a project-relative IBIS file path")
-
-const ibisHttpUrl = z
-  .string()
-  .url()
-  .refine((value) => /^https?:\/\//i.test(value), "Expected an HTTP(S) URL")
-
-/** Hosted IBIS URL or project-relative file path. */
-export const ibisModelUrl = url.pipe(ibisHttpUrl.or(ibisProjectPath))
-
 /** Reference values are labels on the same chip, never inferred supply rails. */
 export const ibisPinReferences = z
   .object({
@@ -68,23 +44,38 @@ export function refineIbisModelSource(
   }
 }
 
-export const ibisModelDefinition = z
-  .object({
-    /** Legacy explicit asset. Use ibisModelUrl for a URL or path. */
-    ibisModelAsset: ibisModelAsset.optional(),
-    /** Hosted IBIS URL or project-relative file path. Provide exactly one IBIS source. */
-    ibisModelUrl: ibisModelUrl.optional(),
-    ibisComponentName: z.string().min(1),
-    ibisPinNameToPortLabel: z
-      .record(z.string().min(1), z.string().min(1))
-      .refine((pins) => Object.keys(pins).length > 0),
-    ibisPinNameToModelName: z
-      .record(z.string().min(1), z.string().min(1))
-      .optional(),
-    ibisPinNameToReferencePortLabels: z
-      .record(z.string().min(1), ibisPinReferences)
-      .optional(),
-  })
-  .superRefine(refineIbisModelSource)
+const ibisModelLocation = ibisModelAsset.shape.url.refine((value) => {
+  if (/^https?:\/\//i.test(value)) return true
+  const path = value.startsWith("./") ? value.slice(2) : value
+  return (
+    path === path.trim() &&
+    !/[:?#]/.test(path) &&
+    path
+      .split("/")
+      .every((segment) => segment !== "" && segment !== "." && segment !== "..")
+  )
+}, "Expected an HTTP(S) URL or project-relative IBIS file path")
+
+/** Hosted IBIS URL or project-relative file path. */
+export const ibisModelUrl = url.pipe(ibisModelLocation)
+
+/** Shared IBIS fields. Provide exactly one of ibisModelUrl and ibisModelAsset. */
+export const ibisModelDefinitionBase = z.object({
+  ibisModelAsset: ibisModelAsset.optional(),
+  ibisModelUrl: ibisModelUrl.optional(),
+  ibisComponentName: z.string().min(1),
+  ibisPinNameToPortLabel: z
+    .record(z.string().min(1), z.string().min(1))
+    .refine((pins) => Object.keys(pins).length > 0),
+  ibisPinNameToModelName: z
+    .record(z.string().min(1), z.string().min(1))
+    .optional(),
+  ibisPinNameToReferencePortLabels: z
+    .record(z.string().min(1), ibisPinReferences)
+    .optional(),
+})
+export const ibisModelDefinition = ibisModelDefinitionBase.superRefine(
+  refineIbisModelSource,
+)
 /** Vendor [Component] and [Pin] names are bound explicitly to this chip's ports. SI uses the typical corner and always simulates package parasitics. */
 export type IbisModelDefinition = z.input<typeof ibisModelDefinition>

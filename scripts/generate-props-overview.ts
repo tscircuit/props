@@ -48,7 +48,11 @@ function extractProps(content: string) {
           : tags.includes("public") && !tags.includes("deprecated"))
       )
     })
-    .map((statement) => statement.getText(source))
+    .map((statement) =>
+      ts.isTypeAliasDeclaration(statement)
+        ? statement.getFullText(source).trim()
+        : statement.getText(source),
+    )
 }
 
 // Main execution

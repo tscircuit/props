@@ -115,6 +115,23 @@ A characteristic curve takes measured points and axis labels. Here the legend si
   series={[{ name: "Sweep 1", points: [[0, 0], [1, 0.8], [2, 1.7]] }]} />
 ```
 
+### Analog timing waveforms
+
+`ds.timingdiagram` sets the time axis for its children. Each `ds.timingdiagram.analogwaveform` supplies a name and ordered `[time, value]` samples starting at zero. Use `timeUnit="%"` for a 0–100 relative axis. For seconds, milliseconds, microseconds or nanoseconds, give the duration in the selected unit.
+
+```tsx
+import { datasheet as ds } from "tscircuit"
+
+<ds.timingdiagram name="startup" timeUnit="us" duration={20}>
+  <ds.timingdiagram.analogwaveform
+    name="VOUT" unit="V" range={[0, 3.3]}
+    points={[[0, 0], [5, 0], [12, 3.3], [20, 3.3]]}
+  />
+</ds.timingdiagram>
+```
+
+Use `datasheetProps.timingdiagram.parse(...)` and `datasheetProps.timingdiagram.analogwaveform.parse(...)` for validation. When migrating earlier examples, replace `ds.timing` with `ds.timingdiagram` and `ds.analog` with `ds.timingdiagram.analogwaveform`. The sample data and time units carry over directly.
+
 ## Package contract and compatibility
 
 ```ts
@@ -128,4 +145,4 @@ const parsed = datasheetProps.document.parse(document)
 
 `DatasheetPropsInput` describes JSX inputs. `DatasheetProps` includes parse-time defaults. Every element also exports its validator by name. For example, `datasheetHeaderProps` is the same validator as `datasheetProps.header`. React children pass through for core to compile. Resolving named targets, deriving pin geometry, laying out schematics, and generating the PDF belong to the compiler and renderers.
 
-To adapt the prototype, use `ds.image` for an image, `minX` and `minY` for region edges, and `latex` for equation source. A schematic needs only its children and accessible description. Move a chip’s internal parts into its `internalCircuit`, and write one `ds.pinstate` child for each annotated pin. Use `xAxis` and `yAxis` for plot axes. Multiword enum values use snake case, including `a4_landscape`, `pins_only`, `top_left` and `top_right`. Timing-diagram authoring is a separate proposal.
+To adapt the prototype, use `ds.image` for an image, `minX` and `minY` for region edges, and `latex` for equation source. A schematic needs only its children and accessible description. Move a chip’s internal parts into its `internalCircuit`, and write one `ds.pinstate` child for each annotated pin. Use `xAxis` and `yAxis` for plot axes. Multiword enum values use snake case, including `a4_landscape`, `pins_only`, `top_left` and `top_right`.

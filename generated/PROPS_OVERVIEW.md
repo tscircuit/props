@@ -1740,6 +1740,7 @@ export interface DatasheetProps extends DatasheetPropsInput {
 
 export interface DatasheetPropsInput {
   document: DatasheetDocumentPropsInput
+  timingdiagram: DatasheetTimingDiagramProps
   page: Container & {
     paperSize?: PaperSize | "a4_landscape"
     runningTitle?: string

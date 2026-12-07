@@ -2580,19 +2580,10 @@ export interface SimulationEyeDiagramProps {
 ### SimulationIbisModelProps `<simulation.ibismodel />`
 
 ```ts
-/**
- * Attach an IBIS model to the chip selected by `componentRef`.
- *
- * Use `ibisModelUrl` for a hosted .ibs URL or a project-relative .ibs path.
- * Set only one of `ibisModelUrl` and the legacy `ibisModelAsset`.
- * Set `ibisComponentName` to the vendor [Component] name and
- * `ibisPinNameToPortLabel` to map vendor pin numbers to chip port labels.
- * Use `ibisPinNameToModelName` to select a model for a pin with several choices
- * and `ibisPinNameToReferencePortLabels` to bind its reference ports.
- *
- * @public
- */
-export type SimulationIbisModelProps = z.input<typeof simulationIbisModelProps>;
+export interface SimulationIbisModelProps extends IbisModelDefinition {
+  /** Selector for exactly one source component in this subcircuit. */
+  componentRef: string;
+}
 ```
 
 [Source](https://github.com/tscircuit/props/blob/main/lib/simulation/simulation-ibis-model.ts)

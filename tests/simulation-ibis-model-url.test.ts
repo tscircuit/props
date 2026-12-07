@@ -1,6 +1,9 @@
 import { expect, test } from "bun:test"
-import { expectTypeOf } from "expect-type"
-import { type SimulationIbisModelProps, simulationIbisModelProps } from "../lib"
+import {
+  type SimulationIbisModelProps,
+  ibisModelDefinition,
+  simulationIbisModelProps,
+} from "../lib"
 
 test("IBIS declarations accept a project-relative path, hosted URL, or explicit asset", () => {
   const bindings = {
@@ -26,14 +29,14 @@ test("IBIS declarations accept a project-relative path, hosted URL, or explicit 
     url: "https://example.com/chip.ibs",
     mimetype: "text/plain",
   }
+  const legacyModel = { ...bindings, ibisModelAsset }
+  expect(simulationIbisModelProps.parse(legacyModel)).toEqual(legacyModel)
+
   const conflictingSources = {
     ...bindings,
     ibisModelUrl: "models/chip.ibs",
     ibisModelAsset,
   }
-  expectTypeOf(bindings).not.toExtend<SimulationIbisModelProps>()
-  expectTypeOf(conflictingSources).not.toExtend<SimulationIbisModelProps>()
-
   const invalidModels = [
     bindings,
     conflictingSources,
@@ -65,5 +68,6 @@ test("IBIS declarations accept a project-relative path, hosted URL, or explicit 
   ]
   for (const model of invalidModels) {
     expect(simulationIbisModelProps.safeParse(model).success).toBe(false)
+    expect(ibisModelDefinition.safeParse(model).success).toBe(false)
   }
 })

@@ -2,7 +2,6 @@ import fs from "node:fs"
 import path from "node:path"
 import { fileURLToPath } from "node:url"
 import { execSync } from "node:child_process"
-import ts from "typescript"
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 
@@ -120,23 +119,6 @@ function extractComponentInfo(files: string[]): {
           const definitionSlice =
             terminatorIndex === -1 ? after : after.slice(0, terminatorIndex)
           interfaceDefinition = definitionSlice.trimEnd()
-          const source = ts.createSourceFile(
-            file,
-            content,
-            ts.ScriptTarget.Latest,
-            true,
-          )
-          const alias = source.statements.find(
-            (statement) =>
-              ts.isTypeAliasDeclaration(statement) &&
-              statement.name.text === propsName,
-          )
-          if (
-            alias &&
-            ts.getJSDocTags(alias).some((tag) => tag.tagName.text === "public")
-          ) {
-            interfaceDefinition = alias.getFullText(source).trim()
-          }
         }
       }
     }

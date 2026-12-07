@@ -29,38 +29,10 @@ export const ibisModelAsset = asset.extend({
     .or(ibisAssetPath),
 })
 
-export function refineIbisModelSource(
-  {
-    ibisModelAsset,
-    ibisModelUrl,
-  }: { ibisModelAsset?: unknown; ibisModelUrl?: unknown },
-  context: z.RefinementCtx,
-) {
-  if ((ibisModelAsset === undefined) === (ibisModelUrl === undefined)) {
-    context.addIssue({
-      code: z.ZodIssueCode.custom,
-      message: "Provide exactly one of ibisModelUrl and ibisModelAsset",
-    })
-  }
-}
+/** Hosted IBIS URL, project-relative path, or static-file import. */
+export const ibisModelUrl = url
 
-const ibisModelLocation = ibisModelAsset.shape.url.refine((value) => {
-  if (/^https?:\/\//i.test(value)) return true
-  const path = value.startsWith("./") ? value.slice(2) : value
-  return (
-    path === path.trim() &&
-    !/[:?#]/.test(path) &&
-    path
-      .split("/")
-      .every((segment) => segment !== "" && segment !== "." && segment !== "..")
-  )
-}, "Expected an HTTP(S) URL or project-relative IBIS file path")
-
-/** Hosted IBIS URL or project-relative file path. */
-export const ibisModelUrl = url.pipe(ibisModelLocation)
-
-/** Shared IBIS fields. Provide exactly one of ibisModelUrl and ibisModelAsset. */
-export const ibisModelDefinitionBase = z.object({
+export const ibisModelDefinition = z.object({
   ibisModelAsset: ibisModelAsset.optional(),
   ibisModelUrl: ibisModelUrl.optional(),
   ibisComponentName: z.string().min(1),
@@ -74,8 +46,5 @@ export const ibisModelDefinitionBase = z.object({
     .record(z.string().min(1), ibisPinReferences)
     .optional(),
 })
-export const ibisModelDefinition = ibisModelDefinitionBase.superRefine(
-  refineIbisModelSource,
-)
 /** Vendor [Component] and [Pin] names are bound explicitly to this chip's ports. SI uses the typical corner and always simulates package parasitics. */
 export type IbisModelDefinition = z.input<typeof ibisModelDefinition>

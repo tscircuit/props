@@ -379,8 +379,7 @@ export const ibisModelAsset = asset.extend({
     .regex(/^https?:\/\//i)
     .or(ibisAssetPath),
 })
-/** Shared IBIS fields. Provide exactly one of ibisModelUrl and ibisModelAsset. */
-export const ibisModelDefinitionBase = z.object({
+export const ibisModelDefinition = z.object({
   ibisModelAsset: ibisModelAsset.optional(),
   ibisModelUrl: ibisModelUrl.optional(),
   ibisComponentName: z.string().min(1),

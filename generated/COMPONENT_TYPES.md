@@ -362,12 +362,15 @@ export type FootprintSoupElements = {
 ```typescript
 /** Project-relative IBIS file path, optionally prefixed with "./". */
 export const ibisModelUrl = z.string().refine((url) => {
-  const path = url.replace(/^\.\//, "")
-  return (
-    path === path.trim() &&
-    !/[\\:?#\u0000-\u001f\u007f]/.test(path) &&
-    path.split("/").every((part) => part && part !== "." && part !== "..")
-  )
+  const path = url.startsWith("./") ? url.slice(2) : url
+
+  // Reject backslashes, URL punctuation, and ASCII control characters.
+  const hasInvalidCharacters = /[\\:?#\u0000-\u001f\u007f]/.test(path)
+  const hasInvalidSegment = path
+    .split("/")
+    .some((segment) => segment === "" || segment === "." || segment === "..")
+
+  return path === path.trim() && !hasInvalidCharacters && !hasInvalidSegment
 }, "Expected a project-relative IBIS file path")
 /** Reference values are labels on the same chip, never inferred supply rails. */
 export const ibisPinReferences = z

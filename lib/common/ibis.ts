@@ -1,4 +1,3 @@
-import { asset } from "circuit-json"
 import { z } from "zod"
 
 /** Same location rules as circuit-json's simulation_ibis_model asset. */
@@ -29,16 +28,8 @@ export const ibisPinReferences = z
   .strict()
 export type IbisPinReferences = z.input<typeof ibisPinReferences>
 
-export const ibisModelAsset = asset.extend({
-  project_relative_path: ibisAssetPath,
-  url: z
-    .string()
-    .url()
-    .regex(/^https?:\/\//i)
-    .or(ibisAssetPath),
-})
-
-const ibisModelDefinitionShape = {
+export const ibisModelDefinition = z.object({
+  ibisModelUrl,
   ibisComponentName: z.string().min(1),
   ibisPinNameToPortLabel: z
     .record(z.string().min(1), z.string().min(1))
@@ -49,19 +40,6 @@ const ibisModelDefinitionShape = {
   ibisPinNameToReferencePortLabels: z
     .record(z.string().min(1), ibisPinReferences)
     .optional(),
-}
-
-export const ibisModelDefinition = z.union([
-  z.object({
-    ...ibisModelDefinitionShape,
-    ibisModelAsset,
-    ibisModelUrl: z.never().optional(),
-  }),
-  z.object({
-    ...ibisModelDefinitionShape,
-    ibisModelUrl,
-    ibisModelAsset: z.never().optional(),
-  }),
-])
+})
 /** Vendor [Component] and [Pin] names are bound explicitly to this chip's ports. SI uses the typical corner and always simulates package parasitics. */
 export type IbisModelDefinition = z.input<typeof ibisModelDefinition>

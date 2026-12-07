@@ -2,7 +2,7 @@ import { expect, test } from "bun:test"
 import { expectTypeOf } from "expect-type"
 import { type SimulationIbisModelProps, simulationIbisModelProps } from "../lib"
 
-test("IBIS declarations require a project-relative URL or an explicit asset", () => {
+test("IBIS declarations require a project-relative URL", () => {
   const bindings = {
     componentRef: ".U1",
     ibisComponentName: "DRIVER",
@@ -21,23 +21,22 @@ test("IBIS declarations require a project-relative URL or an explicit asset", ()
     url: "https://example.com/chip.ibs",
     mimetype: "text/plain",
   }
-  const conflictingSources = {
-    ...bindings,
-    ibisModelUrl: "models/chip.ibs",
-    ibisModelAsset,
-  }
   expectTypeOf(bindings).not.toExtend<SimulationIbisModelProps>()
-  expectTypeOf(conflictingSources).not.toExtend<SimulationIbisModelProps>()
+  expectTypeOf<SimulationIbisModelProps>().not.toHaveProperty("ibisModelAsset")
 
   const invalidModels = [
     bindings,
-    conflictingSources,
+    { ...bindings, ibisModelAsset },
+    { ...bindings, ibisModelUrl: "models/chip.ibs", ibisModelAsset },
     ...[
       "",
       "./",
       ".//chip.ibs",
       "../chip.ibs",
+      "/models/chip.ibs",
       "https://example.com/chip.ibs",
+      "file:///models/chip.ibs",
+      "data:text/plain,x",
     ].map((ibisModelUrl) => ({ ...bindings, ibisModelUrl })),
   ]
   for (const model of invalidModels) {

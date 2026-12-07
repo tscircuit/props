@@ -1,13 +1,9 @@
 import { expect, test } from "bun:test"
 import { type SimulationIbisModelProps, simulationIbisModelProps } from "../lib"
-test("IBIS models use a shared asset and explicit vendor pin bindings", () => {
+test("IBIS models use explicit vendor pin bindings", () => {
   const model = {
     componentRef: ".U1",
-    ibisModelAsset: {
-      project_relative_path: "models/chip.ibs",
-      url: "https://example.com/chip.ibs",
-      mimetype: "text/plain",
-    },
+    ibisModelUrl: "models/chip.ibs",
     ibisComponentName: "DRIVER",
     ibisPinNameToPortLabel: { "1": "pin1" },
   } satisfies SimulationIbisModelProps
@@ -20,12 +16,8 @@ test("IBIS models use a shared asset and explicit vendor pin bindings", () => {
       simulationIbisModelProps.safeParse({ ...model, ...removed }).success,
     ).toBe(false)
   }
-  for (const change of [
-    { ibisModelAsset: { url: model.ibisModelAsset.url } },
-    { ibisPinNameToPortLabel: {} },
-  ]) {
-    expect(
-      simulationIbisModelProps.safeParse({ ...model, ...change }).success,
-    ).toBe(false)
-  }
+  expect(
+    simulationIbisModelProps.safeParse({ ...model, ibisPinNameToPortLabel: {} })
+      .success,
+  ).toBe(false)
 })

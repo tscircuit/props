@@ -4021,6 +4021,12 @@ export interface SimulationEyeDiagramProps {
 }
 
 
+export interface SimulationIbisModelProps extends IbisModelDefinition {
+  /** Selector for exactly one source component in this subcircuit. */
+  componentRef: string
+}
+
+
 export interface SolderJumperProps extends JumperProps {
   /**
    * Pins that are bridged with solder by default

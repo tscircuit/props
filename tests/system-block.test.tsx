@@ -263,3 +263,23 @@ test("connection styling is optional, canonical, and independent of electrical k
   expect(defaults.color).toBeUndefined()
   expect(defaults.lineStyle).toBeUndefined()
 })
+
+test("system blocks accept independent axis pins and positive dimensions in diagram mm", () => {
+  expect(
+    systemBlockComponentProps.parse({
+      name: "usb",
+      y: "1cm",
+      width: 12,
+      fill: "#abc",
+    }),
+  ).toEqual({ name: "usb", y: 10, width: 12, fill: "#abc" })
+  for (const invalid of [
+    { height: 0 },
+    { width: -1 },
+    { x: Infinity },
+    { fill: "red" },
+  ])
+    expect(
+      systemBlockComponentProps.safeParse({ name: "usb", ...invalid }).success,
+    ).toBe(false)
+})

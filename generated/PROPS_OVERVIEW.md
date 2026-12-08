@@ -4228,6 +4228,14 @@ export interface SymbolProps {
 
 export interface SystemBlockComponentProps
   extends SystemBlockPcbReferenceProps {
+  /** Pin the center on this axis, relative to the containing page or group center (+X right, +Y up). Numbers are mm. */
+  x?: Distance
+  y?: Distance
+  /** Optional exact diagram dimensions. Numbers are mm. Omitted dimensions are sized from content. */
+  width?: Distance
+  height?: Distance
+  /** Optional box fill (#RGB or #RRGGBB). */
+  fill?: string
   /** Stable block identity, unique across its page; trimmed and nonempty. */
   name: string
   /** Human-facing title; consumers fall back to name when omitted. */
@@ -4276,6 +4284,8 @@ export interface SystemBlockPageProps {
   displayName?: string
   /** Plain-text explanation of the system's purpose. */
   description?: string
+  /** Compact pages use tighter box padding and spacing for print. Omitted uses standard spacing. */
+  density?: "standard" | "compact"
   /** Preferred automatic layout direction; defaults to right. */
   direction?: "right" | "left" | "down" | "up"
   /** System blocks, nested groups, and connections; preserved unchanged. */

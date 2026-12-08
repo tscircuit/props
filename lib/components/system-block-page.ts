@@ -10,6 +10,8 @@ export interface SystemBlockPageProps {
   displayName?: string
   /** Plain-text explanation of the system's purpose. */
   description?: string
+  /** Compact pages use tighter box padding and spacing for print. Omitted uses standard spacing. */
+  density?: "standard" | "compact"
   /** Preferred automatic layout direction; defaults to right. */
   direction?: "right" | "left" | "down" | "up"
   /** System blocks, nested groups, and connections; preserved unchanged. */
@@ -20,6 +22,7 @@ export const systemBlockPageProps = z.object({
   name: z.string().trim().min(1),
   displayName: z.string().trim().min(1).optional(),
   description: z.string().optional(),
+  density: z.enum(["standard", "compact"]).optional(),
   direction: z.enum(["right", "left", "down", "up"]).default("right"),
   children: z.custom<ReactNode>().optional(),
 })

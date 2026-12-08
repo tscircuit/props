@@ -16,3 +16,32 @@ test("should fail with invalid standard", () => {
   const raw = { name: "bat2", standard: "invalid" } as any
   expect(() => batteryProps.parse(raw)).toThrow()
 })
+
+test("should parse valid battery capacity values", () => {
+  expect(batteryProps.parse({ name: "bat3", capacity: 2000 }).capacity).toBe(
+    2000,
+  )
+  expect(
+    batteryProps.parse({ name: "bat4", capacity: "2000mAh" }).capacity,
+  ).toBe(2000)
+  expect(
+    batteryProps.parse({ name: "bat5", capacity: " 500.5 mAh " }).capacity,
+  ).toBe(500.5)
+})
+
+test("should reject malformed, non-finite, and non-positive battery capacity values via safeParse", () => {
+  for (const capacity of [
+    "mAh",
+    "abcmAh",
+    "2000foo mAh",
+    "500mAhmAh",
+    "InfinitymAh",
+    "-100mAh",
+    -50,
+    0,
+    Number.POSITIVE_INFINITY,
+  ]) {
+    const result = batteryProps.safeParse({ name: "bat_bad", capacity })
+    expect(result.success).toBe(false)
+  }
+})

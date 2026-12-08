@@ -165,9 +165,9 @@ export const cadModelProp = z.union([
   cadModelObj,
   cadModelGltf,
   cadModelGlb,
-  cadModelStep,
   cadModelWrl,
   cadModelJscad,
+  cadModelStep,
 ])
 
 type InferredCadModelProp = z.input<typeof cadModelProp>

@@ -72,6 +72,18 @@ test("should parse trimmed resistor tolerance percentages and fractions", () => 
     resistorProps.parse({ name: "R7", resistance: "10k", tolerance: 0.05 })
       .tolerance,
   ).toBeCloseTo(0.05)
+  expect(
+    resistorProps.parse({ name: "R8", resistance: "10k", tolerance: "±5%" })
+      .tolerance,
+  ).toBeCloseTo(0.05)
+  expect(
+    resistorProps.parse({ name: "R9", resistance: "10k", tolerance: "± 1%" })
+      .tolerance,
+  ).toBeCloseTo(0.01)
+  expect(
+    resistorProps.parse({ name: "R10", resistance: "10k", tolerance: "±0.05" })
+      .tolerance,
+  ).toBeCloseTo(0.05)
 })
 
 test("should reject malformed or out-of-range resistor tolerance values", () => {
@@ -79,6 +91,9 @@ test("should reject malformed or out-of-range resistor tolerance values", () => 
     "1ppm",
     "0.5foo",
     "5%%",
+    "±",
+    "±%",
+    "±±5%",
     "NaN",
     "Infinity",
     "-1%",
@@ -90,5 +105,21 @@ test("should reject malformed or out-of-range resistor tolerance values", () => 
       tolerance,
     })
     expect(result.success).toBe(false)
+  }
+
+  const badStringResult = resistorProps.safeParse({
+    name: "R_bad_unit",
+    resistance: "10k",
+    tolerance: "1ppm",
+  })
+  expect(badStringResult.success).toBe(false)
+  if (!badStringResult.success) {
+    const firstIssue = badStringResult.error.issues[0]
+    expect(firstIssue?.code).toBe("invalid_union")
+    if (firstIssue?.code === "invalid_union") {
+      expect(firstIssue.unionErrors[0]?.issues[0]?.message).toBe(
+        "Expected a tolerance fraction or percentage",
+      )
+    }
   }
 })

@@ -16,7 +16,6 @@ import { expectTypesMatch } from "lib/typecheck"
 /** @deprecated use battery_capacity from circuit-json when circuit-json is updated */
 const capacity = z
   .union([
-    z.number(),
     z
       .string()
       .trim()
@@ -25,6 +24,7 @@ const capacity = z
         'Expected a battery capacity in mAh, e.g. "2000mAh"',
       )
       .transform((v) => Number(v.slice(0, -3).trim())),
+    z.number(),
   ])
   .pipe(z.number().finite().positive())
   .describe("Battery capacity in mAh")

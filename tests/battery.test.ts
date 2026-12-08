@@ -44,4 +44,19 @@ test("should reject malformed, non-finite, and non-positive battery capacity val
     const result = batteryProps.safeParse({ name: "bat_bad", capacity })
     expect(result.success).toBe(false)
   }
+
+  const badStringResult = batteryProps.safeParse({
+    name: "bat_bad_unit",
+    capacity: "2Ah",
+  })
+  expect(badStringResult.success).toBe(false)
+  if (!badStringResult.success) {
+    const firstIssue = badStringResult.error.issues[0]
+    expect(firstIssue?.code).toBe("invalid_union")
+    if (firstIssue?.code === "invalid_union") {
+      expect(firstIssue.unionErrors[0]?.issues[0]?.message).toBe(
+        'Expected a battery capacity in mAh, e.g. "2000mAh"',
+      )
+    }
+  }
 })

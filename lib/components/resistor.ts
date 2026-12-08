@@ -67,19 +67,20 @@ export const resistorProps = commonComponentProps.extend({
   resistance,
   tolerance: z
     .union([
-      z.number(),
       z
         .string()
         .trim()
         .regex(
-          /^(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?\s*%?$/,
+          /^(?:±\s*)?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?\s*%?$/,
           "Expected a tolerance fraction or percentage",
         )
-        .transform((val) =>
-          val.endsWith("%")
-            ? Number(val.slice(0, -1).trim()) / 100
-            : Number(val),
-        ),
+        .transform((val) => {
+          const normalized = val.replace(/^±\s*/, "")
+          return normalized.endsWith("%")
+            ? Number(normalized.slice(0, -1).trim()) / 100
+            : Number(normalized)
+        }),
+      z.number(),
     ])
     .pipe(
       z

@@ -96,19 +96,34 @@ export type EnclosureCutoutApertureProps =
   | RectEnclosureCutoutApertureProps
   | CircleEnclosureCutoutApertureProps
 
+const finiteDistance = distance.pipe(z.number().finite())
+const nonNegativeDistance = distance.pipe(z.number().finite().nonnegative())
+const positiveDistance = distance.pipe(z.number().finite().positive())
+
 export const cutoutApertureBaseProps = z.object({
-  margin: distance.optional(),
-  widthDimensionOffset: distance.optional(),
-  heightDimensionOffset: distance.optional(),
-  depth: distance.optional(),
+  margin: nonNegativeDistance.optional(),
+  widthDimensionOffset: finiteDistance.optional(),
+  heightDimensionOffset: finiteDistance.optional(),
+  depth: positiveDistance.optional(),
 })
 
 const apertureOnlyProps = cutoutApertureBaseProps.shape
 
 export const enclosureCutoutApertureProps = z.discriminatedUnion("shape", [
-  pillShapeProps.extend(apertureOnlyProps),
-  rectShapeProps.extend(apertureOnlyProps),
-  circleShapeProps.extend(apertureOnlyProps),
+  pillShapeProps.extend({
+    width: positiveDistance,
+    height: positiveDistance,
+    ...apertureOnlyProps,
+  }),
+  rectShapeProps.extend({
+    width: positiveDistance,
+    height: positiveDistance,
+    ...apertureOnlyProps,
+  }),
+  circleShapeProps.extend({
+    radius: positiveDistance,
+    ...apertureOnlyProps,
+  }),
 ])
 
 export type ParsedEnclosureCutoutApertureProps = z.output<

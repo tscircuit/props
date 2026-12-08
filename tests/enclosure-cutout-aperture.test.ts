@@ -61,3 +61,43 @@ test("enclosure cutout aperture props reject missing geometry and unknown shapes
     enclosureCutoutApertureProps.parse({ shape: "oval", width: "4mm" }),
   ).toThrow()
 })
+
+test("rejects NaN, non-finite, and non-positive aperture dimensions while allowing negative offsets", () => {
+  expect(
+    enclosureCutoutApertureProps.safeParse({
+      shape: "circle",
+      radius: "bad",
+    }).success,
+  ).toBe(false)
+  expect(
+    enclosureCutoutApertureProps.safeParse({
+      shape: "rect",
+      width: 0,
+      height: -4,
+    }).success,
+  ).toBe(false)
+  expect(
+    enclosureCutoutApertureProps.safeParse({
+      shape: "circle",
+      radius: "3mm",
+      depth: -5,
+    }).success,
+  ).toBe(false)
+  expect(
+    enclosureCutoutApertureProps.safeParse({
+      shape: "circle",
+      radius: "3mm",
+      widthDimensionOffset: "oops",
+    }).success,
+  ).toBe(false)
+  expect(
+    enclosureCutoutApertureProps.safeParse({
+      shape: "rect",
+      width: "4mm",
+      height: "2mm",
+      widthDimensionOffset: "-1.5mm",
+      heightDimensionOffset: "-0.5mm",
+      margin: 0,
+    }).success,
+  ).toBe(true)
+})

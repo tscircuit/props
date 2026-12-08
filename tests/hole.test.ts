@@ -78,7 +78,26 @@ test("circle holes without diameter or radius are rejected instead of producing 
   expect(holeProps.safeParse({ name: "H1", shape: "circle" }).success).toBe(
     false,
   )
-  expect(holeProps.safeParse({ width: "4mm", height: "1.5mm" }).success).toBe(
+  const shapelessResult = holeProps.safeParse({
+    width: "4mm",
+    height: "1.5mm",
+  })
+  expect(shapelessResult.success).toBe(false)
+  if (!shapelessResult.success) {
+    const firstIssue = shapelessResult.error.issues[0]
+    expect(firstIssue?.code).toBe("invalid_union")
+    if (firstIssue?.code === "invalid_union") {
+      expect(firstIssue.unionErrors[0]?.issues[0]?.message).toContain("shape")
+    }
+  }
+})
+
+test("circle holes reject zero, negative, and non-finite diameter or radius", () => {
+  expect(holeProps.safeParse({ diameter: 0 }).success).toBe(false)
+  expect(holeProps.safeParse({ diameter: "-1mm" }).success).toBe(false)
+  expect(holeProps.safeParse({ radius: 0 }).success).toBe(false)
+  expect(holeProps.safeParse({ radius: -0.5 }).success).toBe(false)
+  expect(holeProps.safeParse({ diameter: "not-a-distance" }).success).toBe(
     false,
   )
 })

@@ -59,7 +59,35 @@ const circleHoleProps = pcbLayoutProps
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
         path: ["diameter"],
-        message: "Circle holes require either diameter or radius",
+        message:
+          'Circle holes require either diameter or radius (or set shape to "pill", "oval", or "rect")',
+      })
+      return
+    }
+    if (
+      d.diameter !== undefined &&
+      (!Number.isFinite(d.diameter) || d.diameter <= 0)
+    ) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.too_small,
+        minimum: 0,
+        type: "number",
+        inclusive: false,
+        path: ["diameter"],
+        message: "Circle hole diameter must be greater than 0",
+      })
+    }
+    if (
+      d.radius !== undefined &&
+      (!Number.isFinite(d.radius) || d.radius <= 0)
+    ) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.too_small,
+        minimum: 0,
+        type: "number",
+        inclusive: false,
+        path: ["radius"],
+        message: "Circle hole radius must be greater than 0",
       })
     }
   })

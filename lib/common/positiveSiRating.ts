@@ -1,10 +1,6 @@
 import { z } from "zod"
 
 const SI_PREFIX_MULTIPLIERS: Record<string, number> = {
-  Y: 1e24,
-  Z: 1e21,
-  E: 1e18,
-  P: 1e15,
   T: 1e12,
   G: 1e9,
   M: 1e6,
@@ -17,9 +13,6 @@ const SI_PREFIX_MULTIPLIERS: Record<string, number> = {
   n: 1e-9,
   p: 1e-12,
   f: 1e-15,
-  a: 1e-18,
-  z: 1e-21,
-  y: 1e-24,
 }
 
 const POSITIVE_SI_VALUE_REGEX =
@@ -30,18 +23,22 @@ function resolveSiSuffixMultiplier(
   expectedUnit: "A" | "V",
 ): number | null {
   if (suffix === "") return 1
-  if (Object.hasOwn(SI_PREFIX_MULTIPLIERS, suffix)) {
-    return SI_PREFIX_MULTIPLIERS[suffix]!
+  const lowerUnit = expectedUnit.toLowerCase()
+  const lowerSuffix = suffix.toLowerCase()
+
+  // Match explicit unit (including lowercase "a"/"v" and "<prefix>a"/"<prefix>v")
+  // before bare prefix lookup so values like "2a" never resolve as attoamps.
+  if (lowerSuffix === lowerUnit) {
+    return 1
   }
-  if (expectedUnit === "A" && suffix === "ma") {
-    return 1e-3
-  }
-  if (suffix.endsWith(expectedUnit)) {
+  if (lowerSuffix.endsWith(lowerUnit)) {
     const prefix = suffix.slice(0, -expectedUnit.length)
-    if (prefix === "") return 1
     if (Object.hasOwn(SI_PREFIX_MULTIPLIERS, prefix)) {
       return SI_PREFIX_MULTIPLIERS[prefix]!
     }
+  }
+  if (Object.hasOwn(SI_PREFIX_MULTIPLIERS, suffix)) {
+    return SI_PREFIX_MULTIPLIERS[suffix]!
   }
   return null
 }
@@ -68,19 +65,13 @@ export function createPositiveSiRatingSchema(
 
     const trimmed = raw.trim()
     const match = POSITIVE_SI_VALUE_REGEX.exec(trimmed)
-    if (!match) {
+    const multiplier = match
+      ? resolveSiSuffixMultiplier(match[2]!, expectedUnit)
+      : null
+    if (!match || multiplier === null) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
-        message: `Invalid ${quantityName} "${raw}"`,
-      })
-      return z.NEVER
-    }
-
-    const multiplier = resolveSiSuffixMultiplier(match[2]!, expectedUnit)
-    if (multiplier === null) {
-      ctx.addIssue({
-        code: z.ZodIssueCode.custom,
-        message: `Invalid ${quantityName} "${raw}"`,
+        message: `Invalid ${quantityName} "${raw}" (expected a positive number with optional SI prefix and "${expectedUnit}" unit, such as "500m${expectedUnit}" or "2${expectedUnit}")`,
       })
       return z.NEVER
     }

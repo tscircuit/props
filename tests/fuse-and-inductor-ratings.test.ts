@@ -47,6 +47,23 @@ describe("fuseProps rating validation", () => {
         voltageRating: "1.5kV",
       }).voltageRating,
     ).toBe(1500)
+    expect(
+      fuseProps.parse({
+        name: "F11",
+        currentRating: "2a",
+        voltageRating: "32v",
+      }),
+    ).toMatchObject({
+      currentRating: 2,
+      voltageRating: 32,
+    })
+    expect(
+      fuseProps.parse({
+        name: "F12",
+        currentRating: "1A",
+        voltageRating: "32kv",
+      }).voltageRating,
+    ).toBe(32000)
 
     const withoutVoltage = fuseProps.parse({
       name: "F10",
@@ -130,6 +147,14 @@ describe("inductorProps maxCurrentRating validation", () => {
         maxCurrentRating: 1.5,
       }).maxCurrentRating,
     ).toBe(1.5)
+
+    expect(
+      inductorProps.parse({
+        name: "L5",
+        inductance: "10uH",
+        maxCurrentRating: "2a",
+      }).maxCurrentRating,
+    ).toBe(2)
 
     expect(
       inductorProps.parse({

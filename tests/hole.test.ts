@@ -72,3 +72,13 @@ test("pill holes without required dimensions throw", () => {
 
   expect(() => holeProps.parse(raw)).toThrow()
 })
+
+test("circle holes without diameter or radius are rejected instead of producing NaN", () => {
+  expect(holeProps.safeParse({}).success).toBe(false)
+  expect(holeProps.safeParse({ name: "H1", shape: "circle" }).success).toBe(
+    false,
+  )
+  expect(holeProps.safeParse({ width: "4mm", height: "1.5mm" }).success).toBe(
+    false,
+  )
+})

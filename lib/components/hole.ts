@@ -54,6 +54,15 @@ const circleHoleProps = pcbLayoutProps
     solderMaskMargin: distance.optional(),
     coveredWithSolderMask: z.boolean().optional(),
   })
+  .superRefine((d, ctx) => {
+    if (d.diameter === undefined && d.radius === undefined) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["diameter"],
+        message: "Circle holes require either diameter or radius",
+      })
+    }
+  })
   .transform((d) => ({
     ...d,
     diameter: d.diameter ?? 2 * d.radius!,

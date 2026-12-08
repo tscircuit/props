@@ -6274,7 +6274,6 @@ export interface SystemBlockPageProps {
   name: string
   displayName?: string
   description?: string
-  density?: "standard" | "compact"
   direction?: "right" | "left" | "down" | "up"
   children?: ReactNode
 }
@@ -6283,7 +6282,6 @@ export const systemBlockPageProps = z.object({
   name: z.string().trim().min(1),
   displayName: z.string().trim().min(1).optional(),
   description: z.string().optional(),
-  density: z.enum(["standard", "compact"]).optional(),
   direction: z.enum(["right", "left", "down", "up"]).default("right"),
   children: z.custom<ReactNode>().optional(),
 })

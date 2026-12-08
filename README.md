@@ -2828,8 +2828,6 @@ export interface SystemBlockPageProps {
   displayName?: string;
   /** Plain-text explanation of the system's purpose. */
   description?: string;
-  /** Compact pages use tighter box padding and spacing for print. Omitted uses standard spacing. */
-  density?: "standard" | "compact";
   /** Preferred automatic layout direction; defaults to right. */
   direction?: "right" | "left" | "down" | "up";
   /** System blocks, nested groups, and connections; preserved unchanged. */

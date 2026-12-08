@@ -131,7 +131,6 @@ systemBlockProps.connection.parse({ from: "sensor", to: "mcu" })
   validator when a type with materialized defaults is needed.
 - This is an additive API with no changes to existing component props or migrations.
 
-Set `density="compact"` on a page for tighter spacing and print typography.
 Give a component an `x` or `y` to pin its center along that axis. Coordinates
 are relative to the containing page or group center, with +X right and +Y up.
 Unspecified axes are automatic. Optional positive `width` and `height` fix

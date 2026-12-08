@@ -8,6 +8,10 @@ export const routeHintPointProps = z.object({
   toLayer: layer_ref.optional(),
 })
 
+const traceHintPoint = route_hint_point.extend({
+  toLayer: layer_ref.optional(),
+})
+
 export const traceHintProps = z.object({
   for: z
     .string()
@@ -16,11 +20,8 @@ export const traceHintProps = z.object({
       "Selector for the port you're targeting, not required if you're inside a trace",
     ),
   order: z.number().optional(),
-  offset: route_hint_point.or(routeHintPointProps).optional(),
-  offsets: z
-    .array(route_hint_point)
-    .or(z.array(routeHintPointProps))
-    .optional(),
+  offset: traceHintPoint.optional(),
+  offsets: z.array(traceHintPoint).optional(),
   traceWidth: z.number().optional(),
 })
 

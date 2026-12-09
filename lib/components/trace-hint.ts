@@ -8,9 +8,16 @@ export const routeHintPointProps = z.object({
   toLayer: layer_ref.optional(),
 })
 
-const traceHintPoint = route_hint_point.extend({
-  toLayer: layer_ref.optional(),
-})
+const traceHintPoint = route_hint_point
+  .extend({
+    toLayer: layer_ref.optional(),
+  })
+  .transform(({ toLayer, ...point }) => ({
+    ...point,
+    ...(toLayer !== undefined && point.to_layer === undefined
+      ? { to_layer: toLayer }
+      : {}),
+  }))
 
 export const traceHintProps = z.object({
   for: z

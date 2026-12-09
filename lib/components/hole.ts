@@ -97,11 +97,13 @@ const circleHoleProps = pcbLayoutProps
     radius: d.radius ?? d.diameter! / 2,
   }))
 
+const positiveDistance = distance.pipe(z.number().finite().positive())
+
 const pillHoleProps = pcbLayoutProps.extend({
   name: z.string().optional(),
   shape: z.literal("pill"),
-  width: distance,
-  height: distance,
+  width: positiveDistance,
+  height: positiveDistance,
   solderMaskMargin: distance.optional(),
   coveredWithSolderMask: z.boolean().optional(),
 })
@@ -109,8 +111,8 @@ const pillHoleProps = pcbLayoutProps.extend({
 const ovalHoleProps = pcbLayoutProps.extend({
   name: z.string().optional(),
   shape: z.literal("oval"),
-  width: distance,
-  height: distance,
+  width: positiveDistance,
+  height: positiveDistance,
   solderMaskMargin: distance.optional(),
   coveredWithSolderMask: z.boolean().optional(),
 })
@@ -118,8 +120,8 @@ const ovalHoleProps = pcbLayoutProps.extend({
 const rectHoleProps = pcbLayoutProps.extend({
   name: z.string().optional(),
   shape: z.literal("rect"),
-  width: distance,
-  height: distance,
+  width: positiveDistance,
+  height: positiveDistance,
   solderMaskMargin: distance.optional(),
   coveredWithSolderMask: z.boolean().optional(),
 })

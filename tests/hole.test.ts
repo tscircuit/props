@@ -101,3 +101,23 @@ test("circle holes reject zero, negative, and non-finite diameter or radius", ()
     false,
   )
 })
+
+test("pill, oval, and rect holes reject zero, negative, and non-finite width or height", () => {
+  expect(
+    holeProps.safeParse({ shape: "rect", width: 0, height: 2 }).success,
+  ).toBe(false)
+  expect(
+    holeProps.safeParse({ shape: "pill", width: "-1mm", height: "2mm" })
+      .success,
+  ).toBe(false)
+  expect(
+    holeProps.safeParse({
+      shape: "oval",
+      width: "2mm",
+      height: Number.POSITIVE_INFINITY,
+    }).success,
+  ).toBe(false)
+  expect(
+    holeProps.safeParse({ shape: "rect", width: "bad", height: "2mm" }).success,
+  ).toBe(false)
+})

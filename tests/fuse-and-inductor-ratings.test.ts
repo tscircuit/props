@@ -120,6 +120,32 @@ describe("fuseProps rating validation", () => {
       expect(result.success).toBe(false)
     }
   })
+
+  test("handles whitespace-separated, leading-decimal, and signed SI strings while rejecting zero/overflow strings", () => {
+    expect(
+      fuseProps.parse({
+        name: "F_WS",
+        currentRating: "  500 mA  ",
+        voltageRating: "1.5 kV",
+      }),
+    ).toMatchObject({
+      currentRating: 0.5,
+      voltageRating: 1500,
+    })
+    expect(
+      fuseProps.parse({ name: "F_DOT", currentRating: ".5A" }).currentRating,
+    ).toBe(0.5)
+    expect(
+      fuseProps.parse({ name: "F_PLUS", currentRating: "+2.5A" }).currentRating,
+    ).toBe(2.5)
+
+    for (const badRating of ["0A", "-0A", "0.0mA", "1e999A"]) {
+      expect(
+        fuseProps.safeParse({ name: "F_ZERO_OR_INF", currentRating: badRating })
+          .success,
+      ).toBe(false)
+    }
+  })
 })
 
 describe("inductorProps maxCurrentRating validation", () => {

@@ -301,6 +301,12 @@ export interface BaseGroupProps extends CommonLayoutProps, LayoutConfig {
 }
 
 export type PartsEngine = {
+  /** Optional independent reference lookup. Omitted providers remain unvalidated. */
+  fetchDatasheetInformation?: (params: {
+    manufacturerPartNumber: string
+    platformFetch?: typeof fetch
+  }) => Promise<{ footprinterString?: string | null } | undefined>
+
   /** Optional stock and price lookup. Return undefined for unsupported suppliers. */
   fetchPartAvailability?: (
     params: FetchPartAvailabilityParams,

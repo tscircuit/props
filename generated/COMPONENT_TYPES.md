@@ -3514,6 +3514,11 @@ export interface BaseGroupProps extends CommonLayoutProps, LayoutConfig {
 }
 /** @deprecated Use `pcbFlex` */
 export type PartsEngine = {
+  fetchDatasheetInformation?: (params: {
+    manufacturerPartNumber: string
+    platformFetch?: typeof fetch
+  }) => Promise<{ footprinterString?: string | null } | undefined>
+
   fetchPartAvailability?: (
     params: FetchPartAvailabilityParams,
   ) => Promise<PartAvailability | undefined> | PartAvailability | undefined

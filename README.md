@@ -1740,7 +1740,7 @@ export interface PcbDriverReceiverChannelProps {
   pattern?: string;
   /** Explicit PRBS seed: integer 1..2^n-1 for prbsN (including disabled drivers). Omitted seeds use phases spaced by sorted signal name across board blocks; core resolves them. Unused for other patterns. */
   seed?: number;
-  /** Delay in seconds or UI. Parsed times are seconds; UI remains a normalized string for core to resolve at the signal bit rate. Default: 0UI. */
+  /** Delay in milliseconds or UI. Parsed times are milliseconds; UI remains a normalized string for core to resolve at the signal bit rate. Default: 0UI. */
   offset?: string | number;
   /** Tri-state the driver (high impedance) so this line stays quiet and only picks up crosstalk; pattern is ignored. Unlike pattern "0", which actively drives low and absorbs coupled noise. Every driver leg's IBIS model must support a disable state. Default: false. */
   driverDisabled?: boolean;
@@ -1964,7 +1964,7 @@ export interface PcbTransientChannelSimulationProps {
   name?: string;
   /** Default signal bit rate. Raw and parsed numbers are bit/s. */
   bitRate: string | number;
-  /** Positive, finite time or UI. Parsed times are seconds; UI stays a normalized string like offset, for core to resolve at the block bit rate. Absent stays absent for the pipeline to choose automatically; present is an explicit recording bound. */
+  /** Positive, finite time or UI. Parsed times are milliseconds; UI stays a normalized string like offset, for core to resolve at the block bit rate. Absent stays absent for the pipeline to choose automatically; present is an explicit recording bound. */
   duration?: string | number;
   /** Treat unrouted traces as ideal connections instead of reporting an error. Default: false. */
   allowUnroutedTraces?: boolean;
@@ -2566,9 +2566,9 @@ export interface SimulationEyeDiagramProps {
   simulationRef: string;
   /** Names of simulation.pcbdriverreceiverchannel elements to include. Omitted: every driven channel. */
   channelRef?: string[];
-  /** Eye window start in seconds or UI. Parsed times are seconds; UI stays a normalized string for core to resolve at each channel's bit rate. Omitted: core skips the startup settling. */
+  /** Eye window start in milliseconds or UI. Parsed times are milliseconds; UI stays a normalized string for core to resolve at each channel's bit rate. Omitted: core skips the startup settling. */
   startTime?: string | number;
-  /** Eye window end in seconds or UI. Omitted: the end of the simulation. */
+  /** Eye window end in milliseconds or UI. Omitted: the end of the simulation. */
   endTime?: string | number;
 }
 ```

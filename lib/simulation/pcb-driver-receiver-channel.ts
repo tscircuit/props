@@ -11,12 +11,12 @@ export type SignalEndpoint =
   | { pin: SignalPair; model?: string | { p: string; n: string } }
 
 const pin = z.string().trim().min(1)
-const pair = z.object({ p: pin, n: pin }).strict()
+const pair = z.object({ p: pin, n: pin })
 export const signalEndpoint = z.union([
   pin,
   pair,
-  z.object({ pin, model: pin.optional() }).strict(),
-  z.object({ pin: pair, model: z.union([pin, pair]).optional() }).strict(),
+  z.object({ pin, model: pin.optional() }),
+  z.object({ pin: pair, model: z.union([pin, pair]).optional() }),
 ])
 
 export interface PcbDriverReceiverChannelProps {
@@ -49,7 +49,6 @@ export const pcbDriverReceiverChannelProps = z
     offset: signalTimeOrUi.default("0UI"),
     driverDisabled: z.boolean().default(false),
   })
-  .strict()
   .superRefine(({ name, pattern, seed }, ctx) => {
     if (seed === undefined || !["prbs7", "prbs15", "prbs31"].includes(pattern))
       return

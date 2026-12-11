@@ -361,15 +361,13 @@ export type FootprintSoupElements = {
 
 ```typescript
 /** Reference values are labels on the same chip, never inferred supply rails. */
-export const ibisPinReferences = z
-  .object({
-    pullup: z.string().min(1).optional(),
-    pulldown: z.string().min(1).optional(),
-    powerClamp: z.string().min(1).optional(),
-    groundClamp: z.string().min(1).optional(),
-    external: z.string().min(1).optional(),
-  })
-  .strict()
+export const ibisPinReferences = z.object({
+  pullup: z.string().min(1).optional(),
+  pulldown: z.string().min(1).optional(),
+  powerClamp: z.string().min(1).optional(),
+  groundClamp: z.string().min(1).optional(),
+  external: z.string().min(1).optional(),
+})
 export const ibisModelDefinition = z.object({
   ibisModelUrl: url,
   ibisComponentName: z.string().min(1),
@@ -6547,8 +6545,8 @@ export type SignalEndpoint =
 export const signalEndpoint = z.union([
   pin,
   pair,
-  z.object({ pin, model: pin.optional() }).strict(),
-  z.object({ pin: pair, model: z.union([pin, pair]).optional() }).strict(),
+  z.object({ pin, model: pin.optional() }),
+  z.object({ pin: pair, model: z.union([pin, pair]).optional() }),
 ])
 export interface PcbDriverReceiverChannelProps {
   name: string
@@ -6572,7 +6570,6 @@ export const pcbDriverReceiverChannelProps = z
     offset: signalTimeOrUi.default("0UI"),
     driverDisabled: z.boolean().default(false),
   })
-  .strict()
   .superRefine(({ name, pattern, seed }, ctx) => {
     if (seed === undefined || !["prbs7", "prbs15", "prbs31"].includes(pattern))
       return
@@ -6610,22 +6607,20 @@ export interface PcbReturnCurrentExcitationProps {
   returnSinkLayer?: LayerRefInput
 }
 /** Contact layer for a driver-side PCB port spanning multiple copper layers. */
-export const pcbReturnCurrentExcitationProps = z
-  .object({
-    name: z.string().trim().min(1).optional(),
-    source: selector,
-    load: selector,
-    ground: selector,
-    current: positiveCurrent,
-    returnSource: selector,
-    returnSink: selector,
-    sourceImpedance: positiveResistance,
-    loadImpedance: positiveResistance,
-    trace: selector.optional(),
-    returnSourceLayer: layer_ref.optional(),
-    returnSinkLayer: layer_ref.optional(),
-  })
-  .strict()
+export const pcbReturnCurrentExcitationProps = z.object({
+  name: z.string().trim().min(1).optional(),
+  source: selector,
+  load: selector,
+  ground: selector,
+  current: positiveCurrent,
+  returnSource: selector,
+  returnSink: selector,
+  sourceImpedance: positiveResistance,
+  loadImpedance: positiveResistance,
+  trace: selector.optional(),
+  returnSourceLayer: layer_ref.optional(),
+  returnSinkLayer: layer_ref.optional(),
+})
 ```
 
 ### pcb-return-current-simulation
@@ -6639,12 +6634,10 @@ export interface PcbReturnCurrentSimulationProps {
   children?: ReactNode
 }
 /** One or more nested simulation.pcbreturncurrentexcitation elements. */
-export const pcbReturnCurrentSimulationProps = z
-  .object({
-    name: z.string().trim().min(1).optional(),
-    children: z.custom<ReactNode>().optional(),
-  })
-  .strict()
+export const pcbReturnCurrentSimulationProps = z.object({
+  name: z.string().trim().min(1).optional(),
+  children: z.custom<ReactNode>().optional(),
+})
 ```
 
 ### pcb-transient-channel-simulation
@@ -6667,20 +6660,18 @@ export interface PcbTransientChannelSimulationProps {
   children?: ReactNode
 }
 /** Parses the props for one PCB transient channel simulation. */
-export const pcbTransientChannelSimulationProps = z
-  .object({
-    name: z.string().trim().min(1).optional(),
-    bitRate: signalBitRate,
-    duration: signalDurationOrUi.optional(),
-    allowUnroutedTraces: z.boolean().default(false),
-    nearbyCopperInclusionDistance: distance
-      .pipe(z.number().nonnegative().finite())
-      .optional(),
-    aggressorPattern: z.string().trim().min(1).optional(),
-    aggressorDisabled: z.boolean().optional(),
-    children: z.custom<ReactNode>().optional(),
-  })
-  .strict()
+export const pcbTransientChannelSimulationProps = z.object({
+  name: z.string().trim().min(1).optional(),
+  bitRate: signalBitRate,
+  duration: signalDurationOrUi.optional(),
+  allowUnroutedTraces: z.boolean().default(false),
+  nearbyCopperInclusionDistance: distance
+    .pipe(z.number().nonnegative().finite())
+    .optional(),
+  aggressorPattern: z.string().trim().min(1).optional(),
+  aggressorDisabled: z.boolean().optional(),
+  children: z.custom<ReactNode>().optional(),
+})
 ```
 
 ### simulation-eye-diagram
@@ -6695,15 +6686,13 @@ export interface SimulationEyeDiagramProps {
   endTime?: string | number
 }
 /** Eye window end in seconds or UI. Omitted: the end of the simulation. */
-export const simulationEyeDiagramProps = z
-  .object({
-    name: z.string().trim().min(1),
-    simulationRef: z.string().trim().min(1),
-    channelRef: z.array(z.string().trim().min(1)).min(1).optional(),
-    startTime: signalTimeOrUi.optional(),
-    endTime: signalTimeOrUi.optional(),
-  })
-  .strict()
+export const simulationEyeDiagramProps = z.object({
+  name: z.string().trim().min(1),
+  simulationRef: z.string().trim().min(1),
+  channelRef: z.array(z.string().trim().min(1)).min(1).optional(),
+  startTime: signalTimeOrUi.optional(),
+  endTime: signalTimeOrUi.optional(),
+})
 ```
 
 ### simulation-ibis-model
@@ -6713,5 +6702,9 @@ export const simulationEyeDiagramProps = z
 export interface SimulationIbisModelProps extends IbisModelDefinition {
   componentRef: string
 }
+/** Selector for exactly one source component in this subcircuit. */
+export const simulationIbisModelProps = ibisModelDefinition.extend({
+  componentRef: z.string().min(1),
+})
 ```
 

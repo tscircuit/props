@@ -4,15 +4,13 @@ import { z } from "zod"
 export { url as ibisModelUrl }
 
 /** Reference values are labels on the same chip, never inferred supply rails. */
-export const ibisPinReferences = z
-  .object({
-    pullup: z.string().min(1).optional(),
-    pulldown: z.string().min(1).optional(),
-    powerClamp: z.string().min(1).optional(),
-    groundClamp: z.string().min(1).optional(),
-    external: z.string().min(1).optional(),
-  })
-  .strict()
+export const ibisPinReferences = z.object({
+  pullup: z.string().min(1).optional(),
+  pulldown: z.string().min(1).optional(),
+  powerClamp: z.string().min(1).optional(),
+  groundClamp: z.string().min(1).optional(),
+  external: z.string().min(1).optional(),
+})
 export type IbisPinReferences = z.input<typeof ibisPinReferences>
 
 export const ibisModelDefinition = z.object({

@@ -48,20 +48,18 @@ export interface PcbTransientChannelSimulationProps {
 }
 
 /** Parses the props for one PCB transient channel simulation. */
-export const pcbTransientChannelSimulationProps = z
-  .object({
-    name: z.string().trim().min(1).optional(),
-    bitRate: signalBitRate,
-    duration: signalDurationOrUi.optional(),
-    allowUnroutedTraces: z.boolean().default(false),
-    nearbyCopperInclusionDistance: distance
-      .pipe(z.number().nonnegative().finite())
-      .optional(),
-    aggressorPattern: z.string().trim().min(1).optional(),
-    aggressorDisabled: z.boolean().optional(),
-    children: z.custom<ReactNode>().optional(),
-  })
-  .strict()
+export const pcbTransientChannelSimulationProps = z.object({
+  name: z.string().trim().min(1).optional(),
+  bitRate: signalBitRate,
+  duration: signalDurationOrUi.optional(),
+  allowUnroutedTraces: z.boolean().default(false),
+  nearbyCopperInclusionDistance: distance
+    .pipe(z.number().nonnegative().finite())
+    .optional(),
+  aggressorPattern: z.string().trim().min(1).optional(),
+  aggressorDisabled: z.boolean().optional(),
+  children: z.custom<ReactNode>().optional(),
+})
 
 expectTypesMatch<
   PcbTransientChannelSimulationProps,

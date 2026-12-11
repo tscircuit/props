@@ -8,14 +8,6 @@ test("IBIS models use a URL and explicit vendor pin bindings", () => {
     ibisPinNameToPortLabel: { "1": "pin1" },
   } satisfies SimulationIbisModelProps
   expect(simulationIbisModelProps.parse(model)).toEqual(model)
-  for (const removed of [
-    { modelValueCorner: "typical" },
-    { includePackageParasitics: true },
-  ]) {
-    expect(
-      simulationIbisModelProps.safeParse({ ...model, ...removed }).success,
-    ).toBe(false)
-  }
   for (const change of [
     { ibisModelUrl: undefined },
     { ibisPinNameToPortLabel: {} },

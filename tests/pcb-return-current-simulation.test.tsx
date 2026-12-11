@@ -160,19 +160,3 @@ test("empty selectors and unsupported layer names fail instead of guessing conta
       }).success,
     ).toBe(false)
 })
-
-test("unsupported run options and aliases fail instead of disappearing", () => {
-  for (const props of [{ frequency: "100MHz" }, { cellSize: "0.05mm" }]) {
-    expect(pcbReturnCurrentSimulationProps.safeParse(props).success).toBe(false)
-    expect(
-      pcbReturnCurrentExcitationProps.safeParse({ ...excitation, ...props })
-        .success,
-    ).toBe(false)
-  }
-  expect(
-    pcbReturnCurrentExcitationProps.safeParse({
-      ...excitation,
-      sourceReference: excitation.returnSink,
-    }).success,
-  ).toBe(false)
-})

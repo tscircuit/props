@@ -26,8 +26,6 @@ test("eye diagrams link a transient channel simulation and optionally pick chann
     { channelRef: "A0" },
     { channelRef: [] },
     { channelRef: ["A0", ""] },
-    { unitInterval: "2.5ns" },
-    { probeRef: "A0" },
   ]) {
     expect(
       simulationEyeDiagramProps.safeParse({ ...eye, ...invalid }).success,

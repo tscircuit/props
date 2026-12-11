@@ -7,9 +7,9 @@ export interface SimulationIbisModelProps extends IbisModelDefinition {
   /** Selector for exactly one source component in this subcircuit. */
   componentRef: string
 }
-export const simulationIbisModelProps = ibisModelDefinition
-  .extend({ componentRef: z.string().min(1) })
-  .strict()
+export const simulationIbisModelProps = ibisModelDefinition.extend({
+  componentRef: z.string(),
+})
 expectTypesMatch<
   SimulationIbisModelProps,
   z.input<typeof simulationIbisModelProps>

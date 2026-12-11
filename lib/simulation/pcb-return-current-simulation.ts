@@ -12,12 +12,10 @@ export interface PcbReturnCurrentSimulationProps {
   children?: ReactNode
 }
 
-export const pcbReturnCurrentSimulationProps = z
-  .object({
-    name: z.string().trim().min(1).optional(),
-    children: z.custom<ReactNode>().optional(),
-  })
-  .strict()
+export const pcbReturnCurrentSimulationProps = z.object({
+  name: z.string().trim().optional(),
+  children: z.custom<ReactNode>().optional(),
+})
 
 expectTypesMatch<
   PcbReturnCurrentSimulationProps,

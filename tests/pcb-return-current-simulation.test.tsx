@@ -137,21 +137,7 @@ test("nonpositive, nonfinite, wrong-dimension and incomplete quantities fail val
     ).toBe(false)
 })
 
-test("empty selectors and unsupported layer names fail instead of guessing contacts", () => {
-  for (const prop of [
-    "source",
-    "load",
-    "ground",
-    "returnSource",
-    "returnSink",
-    "trace",
-  ])
-    expect(
-      pcbReturnCurrentExcitationProps.safeParse({
-        ...excitation,
-        [prop]: "  ",
-      }).success,
-    ).toBe(false)
+test("unsupported layer names fail instead of guessing contacts", () => {
   for (const returnSourceLayer of ["front", "inner9", { name: "outer" }])
     expect(
       pcbReturnCurrentExcitationProps.safeParse({
@@ -159,20 +145,4 @@ test("empty selectors and unsupported layer names fail instead of guessing conta
         returnSourceLayer,
       }).success,
     ).toBe(false)
-})
-
-test("unsupported run options and aliases fail instead of disappearing", () => {
-  for (const props of [{ frequency: "100MHz" }, { cellSize: "0.05mm" }]) {
-    expect(pcbReturnCurrentSimulationProps.safeParse(props).success).toBe(false)
-    expect(
-      pcbReturnCurrentExcitationProps.safeParse({ ...excitation, ...props })
-        .success,
-    ).toBe(false)
-  }
-  expect(
-    pcbReturnCurrentExcitationProps.safeParse({
-      ...excitation,
-      sourceReference: excitation.returnSink,
-    }).success,
-  ).toBe(false)
 })

@@ -15,15 +15,13 @@ export interface SimulationEyeDiagramProps {
   endTime?: string | number
 }
 
-export const simulationEyeDiagramProps = z
-  .object({
-    name: z.string().trim().min(1),
-    simulationRef: z.string().trim().min(1),
-    channelRef: z.array(z.string().trim().min(1)).min(1).optional(),
-    startTime: signalTimeOrUi.optional(),
-    endTime: signalTimeOrUi.optional(),
-  })
-  .strict()
+export const simulationEyeDiagramProps = z.object({
+  name: z.string().trim(),
+  simulationRef: z.string().trim(),
+  channelRef: z.array(z.string().trim()).optional(),
+  startTime: signalTimeOrUi.optional(),
+  endTime: signalTimeOrUi.optional(),
+})
 
 expectTypesMatch<
   SimulationEyeDiagramProps,

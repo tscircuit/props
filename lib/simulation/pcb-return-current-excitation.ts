@@ -27,10 +27,10 @@ export interface PcbReturnCurrentExcitationProps {
   returnSource: string
   /** Driver-side GND port where positive return current leaves the return conductor. */
   returnSink: string
-  /** Positive real source-port resistance. Numbers are ohms; complex impedances are unsupported. */
-  sourceImpedance: number | string
-  /** Positive real load-port resistance. Numbers are ohms; complex impedances are unsupported. */
-  loadImpedance: number | string
+  /** Positive real source-port resistance. Numbers are ohms. */
+  sourceResistance: number | string
+  /** Positive real load-port resistance. Numbers are ohms. */
+  loadResistance: number | string
   /** Optional trace selector to disambiguate multiple routes between the signal ports. */
   trace?: string
   /** Contact layer for a load-side PCB port spanning multiple copper layers. */
@@ -48,8 +48,8 @@ export const pcbReturnCurrentExcitationProps = z.object({
   current,
   returnSource: selector,
   returnSink: selector,
-  sourceImpedance: resistance,
-  loadImpedance: resistance,
+  sourceResistance: resistance,
+  loadResistance: resistance,
   trace: selector.optional(),
   returnSourceLayer: layer_ref.optional(),
   returnSinkLayer: layer_ref.optional(),

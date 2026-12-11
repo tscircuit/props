@@ -6583,8 +6583,8 @@ export interface PcbReturnCurrentExcitationProps {
   current: number | string
   returnSource: string
   returnSink: string
-  sourceImpedance: number | string
-  loadImpedance: number | string
+  sourceResistance: number | string
+  loadResistance: number | string
   trace?: string
   returnSourceLayer?: LayerRefInput
   returnSinkLayer?: LayerRefInput
@@ -6598,8 +6598,8 @@ export const pcbReturnCurrentExcitationProps = z.object({
   current,
   returnSource: selector,
   returnSink: selector,
-  sourceImpedance: resistance,
-  loadImpedance: resistance,
+  sourceResistance: resistance,
+  loadResistance: resistance,
   trace: selector.optional(),
   returnSourceLayer: layer_ref.optional(),
   returnSinkLayer: layer_ref.optional(),

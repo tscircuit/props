@@ -15,8 +15,8 @@ const excitation: PcbReturnCurrentExcitationProps = {
   current: "5mA",
   returnSource: ".U2 > .GND",
   returnSink: ".U1 > .GND",
-  sourceImpedance: "25ohm",
-  loadImpedance: "100Ω",
+  sourceResistance: "25ohm",
+  loadResistance: "100Ω",
 }
 
 test("pending experiment and explicit terminal props are exported and normalize to SI", () => {
@@ -42,15 +42,15 @@ test("pending experiment and explicit terminal props are exported and normalize 
     name: "D13",
     source: ".U1 > .OUT",
     current: 0.005,
-    sourceImpedance: 25,
-    loadImpedance: 100,
+    sourceResistance: 25,
+    loadResistance: 100,
     trace: ".D13",
     returnSourceLayer: "bottom",
     returnSinkLayer: "top",
   })
   expectTypeOf(parsed.current).toEqualTypeOf<number>()
-  expectTypeOf(parsed.sourceImpedance).toEqualTypeOf<number>()
-  expectTypeOf(parsed.loadImpedance).toEqualTypeOf<number>()
+  expectTypeOf(parsed.sourceResistance).toEqualTypeOf<number>()
+  expectTypeOf(parsed.loadResistance).toEqualTypeOf<number>()
   expect(simulationProps.pcbreturncurrentsimulation).toBe(
     pcbReturnCurrentSimulationProps,
   )
@@ -67,8 +67,8 @@ test("missing electrical values or return terminals never receive defaults", () 
     "current",
     "returnSource",
     "returnSink",
-    "sourceImpedance",
-    "loadImpedance",
+    "sourceResistance",
+    "loadResistance",
   ] as const) {
     const input = { ...excitation }
     delete (input as Partial<PcbReturnCurrentExcitationProps>)[prop]

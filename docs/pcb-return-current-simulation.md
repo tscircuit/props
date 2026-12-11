@@ -17,8 +17,8 @@ import { simulation } from "@tscircuit/core"
     current="5mA"
     returnSource=".U2 > .GND"
     returnSink=".U1 > .GND"
-    sourceImpedance="25ohm"
-    loadImpedance="100ohm"
+    sourceResistance="25ohm"
+    loadResistance="100ohm"
   />
 </simulation.pcbreturncurrentsimulation>
 ```
@@ -44,13 +44,10 @@ add traces, copper, or connections. For positive current, the signal flows from
 `returnSource` to the driver-side `returnSink`. These are separate ground
 terminals, not points projected beneath the signal pins.
 
-`current` accepts a finite positive peak amplitude. Raw numbers and bare numeric
-strings are amperes; unit strings such as `5mA` and `250uA` are converted to
-amperes. It is in phase with the excitation and is not RMS. `sourceImpedance` and
-`loadImpedance` accept finite positive real resistance, in ohms for raw numbers
-or bare numeric strings; `25ohm`, `100Ω`, and `1kΩ` are valid. Complex impedances,
-tolerance strings, units from other dimensions, zero, and negative values are
-rejected. No current, termination, or contact defaults are supplied.
+`current` is the peak amplitude in amperes, in phase with the excitation and not
+RMS; unit strings such as `5mA` are converted. `sourceResistance` and
+`loadResistance` are port resistances in ohms; `25ohm`, `100Ω`, and `1kΩ` are
+valid. No current, termination, or contact defaults are supplied.
 
 Selectors are trimmed, nonempty strings. Optional `trace` selects a particular
 trace when more than one route joins the signal pins. The initial core

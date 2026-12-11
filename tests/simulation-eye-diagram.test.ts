@@ -17,7 +17,7 @@ test("eye diagrams link a transient channel simulation and optionally pick chann
       startTime: "2UI",
       endTime: "8ns",
     }),
-  ).toEqual({ ...eye, startTime: "2UI", endTime: 8e-9 })
+  ).toEqual({ ...eye, startTime: "2UI", endTime: 8e-6 })
   const some = { ...eye, channelRef: ["A0", "BA0"] }
   expect(simulationEyeDiagramProps.parse(some)).toEqual(some)
   for (const invalid of [{ startTime: "-1ns" }, { channelRef: "A0" }]) {

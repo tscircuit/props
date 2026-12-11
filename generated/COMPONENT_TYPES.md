@@ -1438,21 +1438,6 @@ export const signalBitRate = quantity(
   },
   "Expected a bit rate in bit/s, e.g. 20Mbps or 250kbps",
 ).pipe(z.number().positive())
-/** Raw and parsed numeric times are seconds, unlike legacy transient props. */
-export const signalTime = quantity(
-  {
-    "": 1,
-    s: 1,
-    ms: 1e-3,
-    us: 1e-6,
-    µs: 1e-6,
-    μs: 1e-6,
-    ns: 1e-9,
-    ps: 1e-12,
-    fs: 1e-15,
-  },
-  "Expected a time in seconds, e.g. 2ns",
-)
 /** Strictly positive time or UI, with the RFC diagnostic for every rejected value. UI is resolved by core at the block bit rate. */
 export const signalDurationOrUi = z
   .union([z.string(), z.number(), z.nan()])
@@ -6683,7 +6668,7 @@ export interface SimulationEyeDiagramProps {
   startTime?: string | number
   endTime?: string | number
 }
-/** Eye window end in seconds or UI. Omitted: the end of the simulation. */
+/** Eye window end in milliseconds or UI. Omitted: the end of the simulation. */
 export const simulationEyeDiagramProps = z.object({
   name: z.string().trim(),
   simulationRef: z.string().trim(),

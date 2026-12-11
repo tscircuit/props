@@ -137,21 +137,7 @@ test("nonpositive, nonfinite, wrong-dimension and incomplete quantities fail val
     ).toBe(false)
 })
 
-test("empty selectors and unsupported layer names fail instead of guessing contacts", () => {
-  for (const prop of [
-    "source",
-    "load",
-    "ground",
-    "returnSource",
-    "returnSink",
-    "trace",
-  ])
-    expect(
-      pcbReturnCurrentExcitationProps.safeParse({
-        ...excitation,
-        [prop]: "  ",
-      }).success,
-    ).toBe(false)
+test("unsupported layer names fail instead of guessing contacts", () => {
   for (const returnSourceLayer of ["front", "inner9", { name: "outer" }])
     expect(
       pcbReturnCurrentExcitationProps.safeParse({

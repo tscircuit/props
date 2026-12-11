@@ -362,23 +362,21 @@ export type FootprintSoupElements = {
 ```typescript
 /** Reference values are labels on the same chip, never inferred supply rails. */
 export const ibisPinReferences = z.object({
-  pullup: z.string().min(1).optional(),
-  pulldown: z.string().min(1).optional(),
-  powerClamp: z.string().min(1).optional(),
-  groundClamp: z.string().min(1).optional(),
-  external: z.string().min(1).optional(),
+  pullup: z.string().optional(),
+  pulldown: z.string().optional(),
+  powerClamp: z.string().optional(),
+  groundClamp: z.string().optional(),
+  external: z.string().optional(),
 })
 export const ibisModelDefinition = z.object({
   ibisModelUrl: url,
-  ibisComponentName: z.string().min(1),
+  ibisComponentName: z.string(),
   ibisPinNameToPortLabel: z
-    .record(z.string().min(1), z.string().min(1))
+    .record(z.string(), z.string())
     .refine((pins) => Object.keys(pins).length > 0),
-  ibisPinNameToModelName: z
-    .record(z.string().min(1), z.string().min(1))
-    .optional(),
+  ibisPinNameToModelName: z.record(z.string(), z.string()).optional(),
   ibisPinNameToReferencePortLabels: z
-    .record(z.string().min(1), ibisPinReferences)
+    .record(z.string(), ibisPinReferences)
     .optional(),
 })
 ```
@@ -6561,12 +6559,12 @@ export interface PcbDriverReceiverChannelProps {
 /** Tri-state the driver (high impedance) so this line stays quiet and only picks up crosstalk; pattern is ignored. Unlike pattern "0", which actively drives low and absorbs coupled noise. Every driver leg's IBIS model must support a disable state. Default: false. */
 export const pcbDriverReceiverChannelProps = z
   .object({
-    name: z.string().trim().min(1),
+    name: z.string().trim(),
     driverRef: signalEndpoint,
-    receiverRef: z.union([signalEndpoint, z.array(signalEndpoint).min(1)]),
+    receiverRef: z.union([signalEndpoint, z.array(signalEndpoint)]),
     bitRate: signalBitRate.optional(),
-    pattern: z.string().trim().min(1).default("prbs7"),
-    seed: z.number().int().min(1).optional(),
+    pattern: z.string().trim().default("prbs7"),
+    seed: z.number().int().optional(),
     offset: signalTimeOrUi.default("0UI"),
     driverDisabled: z.boolean().default(false),
   })
@@ -6608,7 +6606,7 @@ export interface PcbReturnCurrentExcitationProps {
 }
 /** Contact layer for a driver-side PCB port spanning multiple copper layers. */
 export const pcbReturnCurrentExcitationProps = z.object({
-  name: z.string().trim().min(1).optional(),
+  name: z.string().trim().optional(),
   source: selector,
   load: selector,
   ground: selector,
@@ -6635,7 +6633,7 @@ export interface PcbReturnCurrentSimulationProps {
 }
 /** One or more nested simulation.pcbreturncurrentexcitation elements. */
 export const pcbReturnCurrentSimulationProps = z.object({
-  name: z.string().trim().min(1).optional(),
+  name: z.string().trim().optional(),
   children: z.custom<ReactNode>().optional(),
 })
 ```
@@ -6661,14 +6659,14 @@ export interface PcbTransientChannelSimulationProps {
 }
 /** Parses the props for one PCB transient channel simulation. */
 export const pcbTransientChannelSimulationProps = z.object({
-  name: z.string().trim().min(1).optional(),
+  name: z.string().trim().optional(),
   bitRate: signalBitRate,
   duration: signalDurationOrUi.optional(),
   allowUnroutedTraces: z.boolean().default(false),
   nearbyCopperInclusionDistance: distance
     .pipe(z.number().nonnegative().finite())
     .optional(),
-  aggressorPattern: z.string().trim().min(1).optional(),
+  aggressorPattern: z.string().trim().optional(),
   aggressorDisabled: z.boolean().optional(),
   children: z.custom<ReactNode>().optional(),
 })
@@ -6687,9 +6685,9 @@ export interface SimulationEyeDiagramProps {
 }
 /** Eye window end in seconds or UI. Omitted: the end of the simulation. */
 export const simulationEyeDiagramProps = z.object({
-  name: z.string().trim().min(1),
-  simulationRef: z.string().trim().min(1),
-  channelRef: z.array(z.string().trim().min(1)).min(1).optional(),
+  name: z.string().trim(),
+  simulationRef: z.string().trim(),
+  channelRef: z.array(z.string().trim()).optional(),
   startTime: signalTimeOrUi.optional(),
   endTime: signalTimeOrUi.optional(),
 })
@@ -6704,7 +6702,7 @@ export interface SimulationIbisModelProps extends IbisModelDefinition {
 }
 /** Selector for exactly one source component in this subcircuit. */
 export const simulationIbisModelProps = ibisModelDefinition.extend({
-  componentRef: z.string().min(1),
+  componentRef: z.string(),
 })
 ```
 

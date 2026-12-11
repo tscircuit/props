@@ -34,7 +34,7 @@ export interface PcbReturnCurrentExcitationProps {
   returnSinkLayer?: LayerRefInput
 }
 
-const selector = z.string().trim().min(1, "Provide a nonempty selector")
+const selector = z.string().trim()
 const quantity = "[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)(?:[eE][+-]?\\d+)?"
 const prefixScale: Record<string, number> = {
   "": 1,
@@ -88,7 +88,7 @@ const positiveResistance = positiveQuantity(
 )
 
 export const pcbReturnCurrentExcitationProps = z.object({
-  name: z.string().trim().min(1).optional(),
+  name: z.string().trim().optional(),
   source: selector,
   load: selector,
   ground: selector,

@@ -1978,7 +1978,7 @@ export interface PcbTransientChannelSimulationProps {
   /**
    * Drive pattern for aggressors. Aggressors are output-capable pins coupled to
    * the simulation's channels, excluding the driver pins of all channels in
-   * that simulation. Accepts a non-empty string after trimming, using channel
+   * that simulation. Accepts a string after trimming, using channel
    * pattern syntax. "0" and "1" drive quiet low and high, while "prbs7",
    * "clock", or switching bits drive transitions. The channels keep their own
    * `pattern` and `driverDisabled` settings. Absent stays absent without a

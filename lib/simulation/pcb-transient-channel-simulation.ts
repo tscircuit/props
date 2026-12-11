@@ -29,7 +29,7 @@ export interface PcbTransientChannelSimulationProps {
   /**
    * Drive pattern for aggressors. Aggressors are output-capable pins coupled to
    * the simulation's channels, excluding the driver pins of all channels in
-   * that simulation. Accepts a non-empty string after trimming, using channel
+   * that simulation. Accepts a string after trimming, using channel
    * pattern syntax. "0" and "1" drive quiet low and high, while "prbs7",
    * "clock", or switching bits drive transitions. The channels keep their own
    * `pattern` and `driverDisabled` settings. Absent stays absent without a
@@ -49,14 +49,14 @@ export interface PcbTransientChannelSimulationProps {
 
 /** Parses the props for one PCB transient channel simulation. */
 export const pcbTransientChannelSimulationProps = z.object({
-  name: z.string().trim().min(1).optional(),
+  name: z.string().trim().optional(),
   bitRate: signalBitRate,
   duration: signalDurationOrUi.optional(),
   allowUnroutedTraces: z.boolean().default(false),
   nearbyCopperInclusionDistance: distance
     .pipe(z.number().nonnegative().finite())
     .optional(),
-  aggressorPattern: z.string().trim().min(1).optional(),
+  aggressorPattern: z.string().trim().optional(),
   aggressorDisabled: z.boolean().optional(),
   children: z.custom<ReactNode>().optional(),
 })

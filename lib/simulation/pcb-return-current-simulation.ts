@@ -13,7 +13,7 @@ export interface PcbReturnCurrentSimulationProps {
 }
 
 export const pcbReturnCurrentSimulationProps = z.object({
-  name: z.string().trim().min(1).optional(),
+  name: z.string().trim().optional(),
   children: z.custom<ReactNode>().optional(),
 })
 

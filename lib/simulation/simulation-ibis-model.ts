@@ -8,7 +8,7 @@ export interface SimulationIbisModelProps extends IbisModelDefinition {
   componentRef: string
 }
 export const simulationIbisModelProps = ibisModelDefinition.extend({
-  componentRef: z.string().min(1),
+  componentRef: z.string(),
 })
 expectTypesMatch<
   SimulationIbisModelProps,

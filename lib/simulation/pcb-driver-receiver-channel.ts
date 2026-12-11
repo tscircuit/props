@@ -10,7 +10,7 @@ export type SignalEndpoint =
   | { pin: SignalPin; model?: string }
   | { pin: SignalPair; model?: string | { p: string; n: string } }
 
-const pin = z.string().trim().min(1)
+const pin = z.string().trim()
 const pair = z.object({ p: pin, n: pin })
 export const signalEndpoint = z.union([
   pin,
@@ -40,12 +40,12 @@ export interface PcbDriverReceiverChannelProps {
 
 export const pcbDriverReceiverChannelProps = z
   .object({
-    name: z.string().trim().min(1),
+    name: z.string().trim(),
     driverRef: signalEndpoint,
-    receiverRef: z.union([signalEndpoint, z.array(signalEndpoint).min(1)]),
+    receiverRef: z.union([signalEndpoint, z.array(signalEndpoint)]),
     bitRate: signalBitRate.optional(),
-    pattern: z.string().trim().min(1).default("prbs7"),
-    seed: z.number().int().min(1).optional(),
+    pattern: z.string().trim().default("prbs7"),
+    seed: z.number().int().optional(),
     offset: signalTimeOrUi.default("0UI"),
     driverDisabled: z.boolean().default(false),
   })

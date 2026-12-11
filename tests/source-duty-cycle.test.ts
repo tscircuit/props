@@ -9,6 +9,7 @@ for (const source of [voltageSourceProps, currentSourceProps]) {
       ["+.5", 0.5],
       ["1e-1", 0.1],
       ["1e2%", 1],
+      ["0%", 0],
       [0, 0],
     ] as const) {
       expect(source.parse({ name: "source", dutyCycle: input }).dutyCycle).toBe(
@@ -20,6 +21,12 @@ for (const source of [voltageSourceProps, currentSourceProps]) {
       expect(
         source.safeParse({ name: "source", dutyCycle: input }).success,
       ).toBe(false)
+    }
+
+    for (const input of [-0.01, "-0.01", "-1e-1%"]) {
+      expect(() => source.parse({ name: "source", dutyCycle: input })).toThrow(
+        "Duty cycle must be non-negative",
+      )
     }
   })
 }

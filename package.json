@@ -1,6 +1,6 @@
 {
   "name": "@tscircuit/props",
-  "version": "0.0.752",
+  "version": "0.0.753",
   "description": "Props for tscircuit builtin component types",
   "main": "dist/index.js",
   "type": "module",

@@ -1,3 +1,4 @@
+import { ms } from "circuit-json"
 import { z } from "zod"
 
 /** A plain decimal number, so `Number`'s hex, blank and `Infinity` quirks are rejected. */
@@ -43,22 +44,6 @@ export const signalBitRate = quantity(
   "Expected a bit rate in bit/s, e.g. 20Mbps or 250kbps",
 ).pipe(z.number().positive())
 
-/** Raw and parsed numeric times are seconds, unlike legacy transient props. */
-export const signalTime = quantity(
-  {
-    "": 1,
-    s: 1,
-    ms: 1e-3,
-    us: 1e-6,
-    µs: 1e-6,
-    μs: 1e-6,
-    ns: 1e-9,
-    ps: 1e-12,
-    fs: 1e-15,
-  },
-  "Expected a time in seconds, e.g. 2ns",
-)
-
 /** UI stays relative until the block or signal bit rate is known. */
 const unitIntervals = z
   .string()
@@ -70,13 +55,13 @@ const unitIntervals = z
 
 export const signalTimeOrUi = z.union([
   unitIntervals,
-  signalTime.pipe(z.number().nonnegative()),
+  ms.pipe(z.number().nonnegative()),
 ])
 
 const durationMessage = "duration must be finite and greater than zero."
 const positiveTimeOrUi = z.union([
   unitIntervals.refine((value) => value !== "0UI"),
-  signalTime.pipe(z.number().positive()),
+  ms.pipe(z.number().positive()),
 ])
 
 /** Strictly positive time or UI, with the RFC diagnostic for every rejected value. UI is resolved by core at the block bit rate. */

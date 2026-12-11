@@ -32,7 +32,7 @@ export interface PcbDriverReceiverChannelProps {
   pattern?: string
   /** Explicit PRBS seed: integer 1..2^n-1 for prbsN (including disabled drivers). Omitted seeds use phases spaced by sorted signal name across board blocks; core resolves them. Unused for other patterns. */
   seed?: number
-  /** Delay in seconds or UI. Parsed times are seconds; UI remains a normalized string for core to resolve at the signal bit rate. Default: 0UI. */
+  /** Delay in milliseconds or UI. Parsed times are milliseconds; UI remains a normalized string for core to resolve at the signal bit rate. Default: 0UI. */
   offset?: string | number
   /** Tri-state the driver (high impedance) so this line stays quiet and only picks up crosstalk; pattern is ignored. Unlike pattern "0", which actively drives low and absorbs coupled noise. Every driver leg's IBIS model must support a disable state. Default: false. */
   driverDisabled?: boolean

@@ -66,19 +66,26 @@ export const resistorProps = commonComponentProps.extend({
   footprint: resistorFootprintProp,
   resistance,
   tolerance: z
-    .union([z.string(), z.number()])
-    .transform((val) => {
-      if (typeof val === "string") {
-        if (val.endsWith("%")) {
-          return parseFloat(val.slice(0, -1)) / 100
-        }
-        return parseFloat(val)
-      }
-      return val
-    })
+    .union([
+      z
+        .string()
+        .trim()
+        .regex(
+          /^(?:±\s*)?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?\s*%?$/,
+          "Expected a tolerance fraction or percentage",
+        )
+        .transform((val) => {
+          const normalized = val.replace(/^±\s*/, "")
+          return normalized.endsWith("%")
+            ? Number(normalized.slice(0, -1).trim()) / 100
+            : Number(normalized)
+        }),
+      z.number(),
+    ])
     .pipe(
       z
         .number()
+        .finite()
         .min(0, "Tolerance must be non-negative")
         .max(1, "Tolerance cannot be greater than 100%"),
     )

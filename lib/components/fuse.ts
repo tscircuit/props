@@ -4,9 +4,14 @@ import {
   commonComponentProps,
 } from "lib/common/layout"
 import {
+  positiveCurrentRating,
+  positiveVoltageRating,
+} from "lib/common/positiveSiRating"
+import {
   schematicOrientation,
   type SchematicOrientation,
 } from "lib/common/schematicOrientation"
+import { expectTypesMatch } from "lib/typecheck"
 import type { Connections } from "lib/utility-types/connections-and-selectors"
 
 /**
@@ -45,8 +50,8 @@ export interface FuseProps<PinLabel extends string = string>
  * Schema for validating fuse props
  */
 export const fuseProps = commonComponentProps.extend({
-  currentRating: z.union([z.number(), z.string()]),
-  voltageRating: z.union([z.number(), z.string()]).optional(),
+  currentRating: positiveCurrentRating,
+  voltageRating: positiveVoltageRating.optional(),
   schShowRatings: z.boolean().optional(),
   schOrientation: schematicOrientation.optional(),
   connections: z
@@ -62,3 +67,8 @@ export const fuseProps = commonComponentProps.extend({
 })
 
 export type InferredFuseProps = z.input<typeof fuseProps>
+
+expectTypesMatch<
+  Pick<FuseProps, "currentRating" | "voltageRating">,
+  Pick<InferredFuseProps, "currentRating" | "voltageRating">
+>(true)

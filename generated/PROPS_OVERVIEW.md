@@ -4228,6 +4228,14 @@ export interface SymbolProps {
 
 export interface SystemBlockComponentProps
   extends SystemBlockPcbReferenceProps {
+  /** Pin the center on this axis, relative to the containing page or group center (+X right, +Y up). Numbers are mm. */
+  x?: Distance
+  y?: Distance
+  /** Optional exact diagram dimensions. Numbers are mm. Omitted dimensions are sized from content. */
+  width?: Distance
+  height?: Distance
+  /** Optional box fill (#RGB or #RRGGBB). */
+  fill?: string
   /** Stable block identity, unique across its page; trimmed and nonempty. */
   name: string
   /** Human-facing title; consumers fall back to name when omitted. */

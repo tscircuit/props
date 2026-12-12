@@ -6165,6 +6165,11 @@ export const symbolProps = z.object({
 /** A functional block, optionally associated with one or more PCB components. */
 export interface SystemBlockComponentProps
   extends SystemBlockPcbReferenceProps {
+  x?: Distance
+  y?: Distance
+  width?: Distance
+  height?: Distance
+  fill?: string
   name: string
   displayName?: string
   description?: string
@@ -6173,6 +6178,15 @@ export interface SystemBlockComponentProps
 export const systemBlockComponentProps = z
   .object({
     ...systemBlockPcbReferenceShape,
+    x: coordinate.optional(),
+    y: coordinate.optional(),
+    width: dimension.optional(),
+    height: dimension.optional(),
+    fill: z
+      .string()
+      .trim()
+      .regex(/^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i)
+      .optional(),
     name: z.string().trim().min(1),
     displayName: z.string().trim().min(1).optional(),
     description: z.string().optional(),

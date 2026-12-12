@@ -250,7 +250,7 @@ const autorouterInstance = z.object({
 const autorouterDefinition = z.object({
   createAutorouter: z
     .function()
-    .args(z.any(), z.any().optional())
+    .args(z.any())
     .returns(z.union([autorouterInstance, z.promise(autorouterInstance)]))
     .describe("Create an autorouter instance"),
 })
@@ -370,6 +370,19 @@ export const platformConfig = z.object({
     .returns(z.promise(z.string()))
     .describe(
       "A function that returns a string URL for static files for the project",
+    )
+    .optional(),
+  staticFileLoaderMap: z
+    .record(
+      z.string(),
+      z.custom<(fileContent: FileContent) => Promise<EsModuleImportResult>>(
+        (value) => typeof value === "function",
+      ),
+    )
+    .optional(),
+  nodeModulesResolver: z
+    .custom<(modulePath: string) => Promise<string | null>>(
+      (value) => typeof value === "function",
     )
     .optional(),
   platformFetch: platformFetch.optional(),

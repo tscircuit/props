@@ -77,3 +77,37 @@ test("defaults wallThickness to 2mm", () => {
     }).wallThickness,
   ).toBe(2)
 })
+
+test("rejects NaN, non-finite, and non-positive physical enclosure dimensions", () => {
+  expect(
+    enclosureFdmBoxProps.safeParse({
+      boardRef: ".main-board",
+      width: "not-a-distance",
+    }).success,
+  ).toBe(false)
+  expect(
+    enclosureFdmBoxProps.safeParse({
+      boardRef: ".main-board",
+      wallThickness: -2,
+    }).success,
+  ).toBe(false)
+  expect(
+    enclosureFdmBoxProps.safeParse({
+      boardRef: ".main-board",
+      depth: Number.POSITIVE_INFINITY,
+    }).success,
+  ).toBe(false)
+  expect(
+    enclosureFdmBoxProps.safeParse({
+      boardRef: ".main-board",
+      boardClearance: -0.5,
+    }).success,
+  ).toBe(false)
+  expect(
+    enclosureFdmBoxProps.safeParse({
+      boardRef: ".main-board",
+      boardClearance: 0,
+      standoffHeight: 0,
+    }).success,
+  ).toBe(true)
+})

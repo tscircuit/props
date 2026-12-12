@@ -45,19 +45,22 @@ export interface EnclosureFdmBoxProps {
   showHiddenEdges?: boolean
 }
 
+const positiveDistance = distance.pipe(z.number().finite().positive())
+const nonNegativeDistance = distance.pipe(z.number().finite().nonnegative())
+
 export const enclosureFdmBoxProps = z.object({
   name: z.string().optional(),
   boardRef: z.string().min(1),
-  width: distance.optional(),
-  height: distance.optional(),
-  depth: distance.optional(),
-  wallThickness: distance.default("2mm"),
-  floorThickness: distance.optional(),
-  lidThickness: distance.optional(),
-  boardClearance: distance.optional(),
-  standoffHeight: distance.optional(),
-  topHeadroom: distance.optional(),
-  lidLipDepth: distance.optional(),
+  width: positiveDistance.optional(),
+  height: positiveDistance.optional(),
+  depth: positiveDistance.optional(),
+  wallThickness: positiveDistance.default("2mm"),
+  floorThickness: positiveDistance.optional(),
+  lidThickness: positiveDistance.optional(),
+  boardClearance: nonNegativeDistance.optional(),
+  standoffHeight: nonNegativeDistance.optional(),
+  topHeadroom: nonNegativeDistance.optional(),
+  lidLipDepth: nonNegativeDistance.optional(),
   disableCutouts: z.boolean().optional(),
   showHiddenEdges: z.boolean().optional(),
 })

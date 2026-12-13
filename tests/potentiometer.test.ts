@@ -33,3 +33,38 @@ test("should enforce correct types for potentiometer props", () => {
   }
   expectTypeOf(rawProps).toMatchTypeOf<PotentiometerProps>()
 })
+
+test("reads the simulated wiper resistance in ohms", () => {
+  const props: PotentiometerProps = {
+    name: "P1",
+    maxResistance: "100k",
+    simWiperResistance: "25k",
+  }
+  expect(potentiometerProps.parse(props)).toMatchObject({
+    maxResistance: 100_000,
+    simWiperResistance: 25_000,
+  })
+})
+
+test("accepts either end of the track and leaves an omitted setting unset", () => {
+  const props = { name: "P1", maxResistance: "100k" }
+  for (const simWiperResistance of [0, 100_000]) {
+    expect(
+      potentiometerProps.parse({ ...props, simWiperResistance })
+        .simWiperResistance,
+    ).toBe(simWiperResistance)
+  }
+  expect(potentiometerProps.parse(props).simWiperResistance).toBeUndefined()
+})
+
+test("rejects a wiper resistance outside the track", () => {
+  for (const simWiperResistance of [-1, "101k", Infinity, NaN]) {
+    expect(
+      potentiometerProps.safeParse({
+        name: "P1",
+        maxResistance: "100k",
+        simWiperResistance,
+      }).success,
+    ).toBe(false)
+  }
+})

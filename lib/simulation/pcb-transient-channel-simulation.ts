@@ -5,7 +5,7 @@ import type { ReactNode } from "react"
 import { z } from "zod"
 
 /**
- * One coupled SI test using the typical IBIS corner, ideal die rails with
+ * One coupled SI test at one IBIS corner, ideal die rails with
  * package parasitics, and configurable aggressors. Other unlisted nets remain
  * passive. Core renders the simulation block. The simulation consumer validates
  * aggressor states against the board and its IBIS models.
@@ -44,6 +44,12 @@ export interface PcbTransientChannelSimulationProps {
    * default for the simulation consumer to interpret.
    */
   aggressorDisabled?: boolean
+  /**
+   * IBIS column used for every buffer: "typical" uses `typ`, "minimum" uses
+   * `min` and "maximum" uses `max`. A value the IBIS file leaves as NA uses
+   * its `typ` column. Default: "typical".
+   */
+  ibisCorner?: "typical" | "minimum" | "maximum"
   children?: ReactNode
 }
 
@@ -58,6 +64,7 @@ export const pcbTransientChannelSimulationProps = z.object({
     .optional(),
   aggressorPattern: z.string().trim().optional(),
   aggressorDisabled: z.boolean().optional(),
+  ibisCorner: z.enum(["typical", "minimum", "maximum"]).optional(),
   children: z.custom<ReactNode>().optional(),
 })
 

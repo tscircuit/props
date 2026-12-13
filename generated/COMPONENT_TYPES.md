@@ -6627,7 +6627,7 @@ export const pcbReturnCurrentSimulationProps = z.object({
 
 ```typescript
 /**
- * One coupled SI test using the typical IBIS corner, ideal die rails with
+ * One coupled SI test at one IBIS corner, ideal die rails with
  * package parasitics, and configurable aggressors. Other unlisted nets remain
  * passive. Core renders the simulation block. The simulation consumer validates
  * aggressor states against the board and its IBIS models.
@@ -6640,6 +6640,7 @@ export interface PcbTransientChannelSimulationProps {
   nearbyCopperInclusionDistance?: Distance
   aggressorPattern?: string
   aggressorDisabled?: boolean
+  ibisCorner?: "typical" | "minimum" | "maximum"
   children?: ReactNode
 }
 /** Parses the props for one PCB transient channel simulation. */
@@ -6653,6 +6654,7 @@ export const pcbTransientChannelSimulationProps = z.object({
     .optional(),
   aggressorPattern: z.string().trim().optional(),
   aggressorDisabled: z.boolean().optional(),
+  ibisCorner: z.enum(["typical", "minimum", "maximum"]).optional(),
   children: z.custom<ReactNode>().optional(),
 })
 ```

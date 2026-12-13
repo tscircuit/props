@@ -3171,6 +3171,12 @@ export interface PcbTransientChannelSimulationProps {
    * its `typ` column. Default: "typical".
    */
   ibisCorner?: "typical" | "minimum" | "maximum"
+  /**
+   * Also record every receiver waveform at the receiver's die: the IBIS die
+   * pad behind the package R, L and C, against the die ground reference.
+   * Default: false, receivers are recorded at their PCB pins only.
+   */
+  probeAtReceiverDie?: boolean
   children?: ReactNode
 }
 

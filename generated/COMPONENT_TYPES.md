@@ -6641,6 +6641,7 @@ export interface PcbTransientChannelSimulationProps {
   aggressorPattern?: string
   aggressorDisabled?: boolean
   ibisCorner?: "typical" | "minimum" | "maximum"
+  probeAtReceiverDie?: boolean
   children?: ReactNode
 }
 /** Parses the props for one PCB transient channel simulation. */
@@ -6655,6 +6656,7 @@ export const pcbTransientChannelSimulationProps = z.object({
   aggressorPattern: z.string().trim().optional(),
   aggressorDisabled: z.boolean().optional(),
   ibisCorner: z.enum(["typical", "minimum", "maximum"]).optional(),
+  probeAtReceiverDie: z.boolean().optional(),
   children: z.custom<ReactNode>().optional(),
 })
 ```

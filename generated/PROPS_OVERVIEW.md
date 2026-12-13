@@ -3588,6 +3588,8 @@ export interface PolygonSmtPadProps
 export interface PotentiometerProps<PinLabel extends string = string>
   extends CommonComponentProps<PinLabel> {
   maxResistance: number | string
+  /** Simulated resistance from the start of the resistive track to the wiper, in ohms. */
+  simWiperResistance?: number | string
   pinVariant?: PotentiometerPinVariant
   connections?: Connections<PotentiometerPinLabels>
 }

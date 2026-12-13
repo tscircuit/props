@@ -5153,14 +5153,16 @@ export const portProps = commonLayoutProps.extend({
 export interface PotentiometerProps<PinLabel extends string = string>
   extends CommonComponentProps<PinLabel> {
   maxResistance: number | string
+  simWiperResistance?: number | string
   pinVariant?: PotentiometerPinVariant
   connections?: Connections<PotentiometerPinLabels>
 }
-export const potentiometerProps = commonComponentProps.extend({
-  maxResistance: resistance,
-  pinVariant: z.enum(["two_pin", "three_pin"]).optional(),
-  connections: createConnectionsProp(potentiometerPinLabels).optional(),
-})
+.extend({
+    maxResistance: resistance,
+    simWiperResistance: resistance.optional(),
+    pinVariant: z.enum(["two_pin", "three_pin"]).optional(),
+    connections: createConnectionsProp(potentiometerPinLabels).optional(),
+  })
 ```
 
 ### power-source

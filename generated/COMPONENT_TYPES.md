@@ -3566,6 +3566,7 @@ export interface AutorouterConfig {
     | "single_layer_fanout"
     | "fanout"
     | "dogbone"
+    | "grid_escape"
     | "bus_lanes"
     | "single_layer_routing"
     | /** @deprecated Use "auto_jumper" */ "auto-jumper"
@@ -3634,6 +3635,7 @@ export const autorouterConfig = z.object({
       "single_layer_fanout",
       "fanout",
       "dogbone",
+      "grid_escape",
       "bus_lanes",
       "single_layer_routing",
       "auto-jumper",

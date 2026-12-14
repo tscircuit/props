@@ -1,4 +1,9 @@
 import { z } from "zod"
+import {
+  capacitance,
+  firmware_control_mode,
+  type FirmwareControlMode,
+} from "circuit-json"
 import { expectTypesMatch } from "../typecheck"
 
 export const pinCapability = z.enum([
@@ -66,6 +71,20 @@ export interface PinAttributeMap {
   shouldHaveDecouplingCapacitor?: boolean
   recommendedDecouplingCapacitorCapacitance?: string | number
   isGpio?: boolean
+  /** Mark a software-controllable pin that must have an explicit control decision. Omitted is unknown. */
+  isSoftwareControl?: boolean
+  /** Firmware control requires an output GPIO. firmware_shutdown explicitly permits losing controller power and does not promise firmware wake. Fixed levels and external control are checked against connectivity. Omitted modes are errors on isSoftwareControl pins. */
+  firmwareControlMode?: FirmwareControlMode
+  /** Local supply pin names/numbers switched by this control. Used to detect a controller disabling its own supply. */
+  controlledPowerPins?: string[]
+  /** Required by the selected peripheral mode. Unlike shouldHaveDecouplingCapacitor, absence is an error. */
+  requiresDecouplingCapacitor?: boolean
+  /** Local return pin name/number. Defaults to explicitly marked ground pins on the same component. */
+  decouplingGroundPin?: string
+  /** Minimum required nominal capacitance, farads for numbers or SI units for strings. No default. */
+  minDecouplingCapacitance?: string | number
+  /** Maximum required nominal capacitance, farads for numbers or SI units for strings. No default. */
+  maxDecouplingCapacitance?: string | number
 }
 
 export const pinAttributeMap = z.object({
@@ -125,6 +144,17 @@ export const pinAttributeMap = z.object({
     .union([z.string(), z.number()])
     .optional(),
   isGpio: z.boolean().optional(),
+  isSoftwareControl: z.boolean().optional(),
+  firmwareControlMode: firmware_control_mode.optional(),
+  controlledPowerPins: z.array(z.string().min(1)).optional(),
+  requiresDecouplingCapacitor: z.boolean().optional(),
+  decouplingGroundPin: z.string().min(1).optional(),
+  minDecouplingCapacitance: capacitance
+    .pipe(z.number().finite().positive())
+    .optional(),
+  maxDecouplingCapacitance: capacitance
+    .pipe(z.number().finite().positive())
+    .optional(),
 })
 
 expectTypesMatch<PinAttributeMap, z.input<typeof pinAttributeMap>>(true)

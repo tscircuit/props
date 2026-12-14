@@ -1139,11 +1139,15 @@ export interface PinAttributeMap {
   shouldHaveDecouplingCapacitor?: boolean
   recommendedDecouplingCapacitorCapacitance?: string | number
   isGpio?: boolean
+  isSoftwareControl?: boolean
+  firmwareControlMode?: FirmwareControlMode
+  controlledPowerPins?: string[]
+  requiresDecouplingCapacitor?: boolean
+  decouplingGroundPin?: string
+  minDecouplingCapacitance?: string | number
+  maxDecouplingCapacitance?: string | number
 }
-/**
-   * Allowed relative deviation from requiresVoltage, e.g. 0.05 or "5%" for ±5%.
-   * Parsed as a fraction from 0 to 1; omitted values remain undefined.
-   */
+/** Maximum required nominal capacitance, farads for numbers or SI units for strings. No default. */
 export const pinAttributeMap = z.object({
   isInput: z.boolean().optional(),
   isOutput: z.boolean().optional(),
@@ -1201,6 +1205,17 @@ export const pinAttributeMap = z.object({
     .union([z.string(), z.number()])
     .optional(),
   isGpio: z.boolean().optional(),
+  isSoftwareControl: z.boolean().optional(),
+  firmwareControlMode: firmware_control_mode.optional(),
+  controlledPowerPins: z.array(z.string().min(1)).optional(),
+  requiresDecouplingCapacitor: z.boolean().optional(),
+  decouplingGroundPin: z.string().min(1).optional(),
+  minDecouplingCapacitance: capacitance
+    .pipe(z.number().finite().positive())
+    .optional(),
+  maxDecouplingCapacitance: capacitance
+    .pipe(z.number().finite().positive())
+    .optional(),
 })
 ```
 

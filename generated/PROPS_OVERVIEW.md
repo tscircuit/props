@@ -3309,7 +3309,7 @@ export interface PinAttributeMap {
   firmwareControlMode?: FirmwareControlMode
   /** Local supply pin names/numbers switched by this control. Used to detect a controller disabling its own supply. */
   controlledPowerPins?: string[]
-  /** Required by the selected peripheral mode. Unlike shouldHaveDecouplingCapacitor, absence is an error. */
+  /** Required support hardware for this pin or its selected peripheral mode. Unlike shouldHaveDecouplingCapacitor, absence is an error. */
   requiresDecouplingCapacitor?: boolean
   /** Local return pin name/number. Defaults to explicitly marked ground pins on the same component. */
   decouplingGroundPin?: string

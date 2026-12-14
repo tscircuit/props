@@ -1,6 +1,6 @@
 import { z } from "zod"
 import {
-  capacitance,
+  source_pin_attributes,
   firmware_control_mode,
   type FirmwareControlMode,
 } from "circuit-json"
@@ -77,7 +77,7 @@ export interface PinAttributeMap {
   firmwareControlMode?: FirmwareControlMode
   /** Local supply pin names/numbers switched by this control. Used to detect a controller disabling its own supply. */
   controlledPowerPins?: string[]
-  /** Required by the selected peripheral mode. Unlike shouldHaveDecouplingCapacitor, absence is an error. */
+  /** Required support hardware for this pin or its selected peripheral mode. Unlike shouldHaveDecouplingCapacitor, absence is an error. */
   requiresDecouplingCapacitor?: boolean
   /** Local return pin name/number. Defaults to explicitly marked ground pins on the same component. */
   decouplingGroundPin?: string
@@ -149,12 +149,10 @@ export const pinAttributeMap = z.object({
   controlledPowerPins: z.array(z.string().min(1)).optional(),
   requiresDecouplingCapacitor: z.boolean().optional(),
   decouplingGroundPin: z.string().min(1).optional(),
-  minDecouplingCapacitance: capacitance
-    .pipe(z.number().finite().positive())
-    .optional(),
-  maxDecouplingCapacitance: capacitance
-    .pipe(z.number().finite().positive())
-    .optional(),
+  minDecouplingCapacitance:
+    source_pin_attributes.shape.min_decoupling_capacitance,
+  maxDecouplingCapacitance:
+    source_pin_attributes.shape.max_decoupling_capacitance,
 })
 
 expectTypesMatch<PinAttributeMap, z.input<typeof pinAttributeMap>>(true)

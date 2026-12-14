@@ -1210,12 +1210,10 @@ export const pinAttributeMap = z.object({
   controlledPowerPins: z.array(z.string().min(1)).optional(),
   requiresDecouplingCapacitor: z.boolean().optional(),
   decouplingGroundPin: z.string().min(1).optional(),
-  minDecouplingCapacitance: capacitance
-    .pipe(z.number().finite().positive())
-    .optional(),
-  maxDecouplingCapacitance: capacitance
-    .pipe(z.number().finite().positive())
-    .optional(),
+  minDecouplingCapacitance:
+    source_pin_attributes.shape.min_decoupling_capacitance,
+  maxDecouplingCapacitance:
+    source_pin_attributes.shape.max_decoupling_capacitance,
 })
 ```
 

@@ -33,7 +33,7 @@
     "@types/react": "^18.3.2",
     "ava": "^6.1.3",
     "bun-match-svg": "^0.0.17",
-    "circuit-json": "https://pkg.pr.new/tscircuit/circuit-json@2cf3bda1907bcac7cfbb8979fb8c69e754ea48da",
+    "circuit-json": "https://pkg.pr.new/circuit-json@5c6d4f967d929d8278bbc11f2261c34bbb0ee9f6",
     "circuit-to-svg": "^0.0.443",
     "expect-type": "^1.3.0",
     "glob": "^11.0.0",
@@ -52,6 +52,6 @@
     "zod": "*"
   },
   "overrides": {
-    "circuit-json": "https://pkg.pr.new/tscircuit/circuit-json@2cf3bda1907bcac7cfbb8979fb8c69e754ea48da"
+    "circuit-json": "https://pkg.pr.new/circuit-json@5c6d4f967d929d8278bbc11f2261c34bbb0ee9f6"
   }
 }

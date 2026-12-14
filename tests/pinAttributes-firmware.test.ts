@@ -25,6 +25,13 @@ test("chip pin attributes express reference capacitor and converter control requ
     "firmware_controlled",
   )
   expect(chipProps.parse({ name: "U2" }).pinAttributes).toBeUndefined()
+  for (const invalid of ["1V", "1uF to 10uF", "1uF extra"]) {
+    expect(
+      chipProps.safeParse({
+        pinAttributes: { VREF: { minDecouplingCapacitance: invalid } },
+      }).success,
+    ).toBe(false)
+  }
   expect(
     chipProps.safeParse({
       pinAttributes: { EN: { firmwareControlMode: "auto" } },

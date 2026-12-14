@@ -2063,6 +2063,7 @@ export const boardOutlinePoint = z
       })
     }
   })
+/** Uniform electrical properties applied to the physical stackup. */
 export interface BoardProps
   extends Omit<SubcircuitGroupProps, "subcircuit" | "connections" | "outline"> {
   title?: string
@@ -2071,6 +2072,15 @@ export interface BoardProps
   mountRotationAnchor?: BoardMountRotationAnchor
   mountRotation?: string
   mountOrientation?: BoardMountOrientation
+  pcbStackupMaterials?: {
+    copperConductivitySm?: number
+    copperRoughnessRmsUm?: number
+    permittivityFrequencyHz?: number | string
+    laminateLossTangent?: number
+    maskThicknessMm?: Distance
+    maskRelativePermittivity?: number
+    maskLossTangent?: number
+  }
   fabricatorPreset?:
     | "jlcpcb_economy"
     | "jlcpcb_standard"
@@ -2138,6 +2148,7 @@ export const boardProps = subcircuitGroupProps
     mountOrientation: boardMountOrientation
       .optional()
       .describe('e.g. "top_layer_toward_mount_face".'),
+    pcbStackupMaterials: pcbStackupMaterials.optional(),
     fabricatorPreset: z
       .enum([
         "jlcpcb_economy",

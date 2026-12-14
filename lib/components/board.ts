@@ -1,3 +1,4 @@
+import { frequency } from "circuit-json"
 import type { AutocompleteString } from "lib/common/autocomplete"
 import { distance, type Distance } from "lib/common/distance"
 import { ninePointAnchor } from "lib/common/ninePointAnchor"
@@ -82,6 +83,23 @@ export const boardOutlinePoint = z
     }
   })
 
+/** Uniform electrical properties applied to the physical stackup. */
+const pcbStackupMaterials = z
+  .object({
+    copperConductivitySm: z.number().finite().positive().optional(),
+    copperRoughnessRmsUm: z.number().finite().nonnegative().optional(),
+    permittivityFrequencyHz: frequency
+      .pipe(z.number().finite().positive())
+      .optional(),
+    laminateLossTangent: z.number().finite().nonnegative().optional(),
+    maskThicknessMm: distance
+      .pipe(z.number().finite().nonnegative())
+      .optional(),
+    maskRelativePermittivity: z.number().finite().min(1).optional(),
+    maskLossTangent: z.number().finite().nonnegative().optional(),
+  })
+  .strict()
+
 export interface BoardProps
   extends Omit<SubcircuitGroupProps, "subcircuit" | "connections" | "outline"> {
   title?: string
@@ -95,6 +113,16 @@ export interface BoardProps
   mountRotation?: string
   /** e.g. "top_layer_toward_mount_face". */
   mountOrientation?: BoardMountOrientation
+  /** Uniform stackup overrides. Conductivity in S/m, RMS roughness in µm, frequency in Hz and mask thickness in mm. Zero thickness declares bare copper. */
+  pcbStackupMaterials?: {
+    copperConductivitySm?: number
+    copperRoughnessRmsUm?: number
+    permittivityFrequencyHz?: number | string
+    laminateLossTangent?: number
+    maskThicknessMm?: Distance
+    maskRelativePermittivity?: number
+    maskLossTangent?: number
+  }
   /** Fabricator preset, preserved as supplied. Omitted leaves the preset unset. */
   fabricatorPreset?:
     | "jlcpcb_economy"
@@ -199,6 +227,7 @@ export const boardProps = subcircuitGroupProps
     mountOrientation: boardMountOrientation
       .optional()
       .describe('e.g. "top_layer_toward_mount_face".'),
+    pcbStackupMaterials: pcbStackupMaterials.optional(),
     fabricatorPreset: z
       .enum([
         "jlcpcb_economy",

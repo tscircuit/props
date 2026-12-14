@@ -491,6 +491,16 @@ export interface BoardProps extends Omit<
   mountRotation?: string;
   /** e.g. "top_layer_toward_mount_face". */
   mountOrientation?: BoardMountOrientation;
+  /** Uniform stackup overrides. Conductivity in S/m, RMS roughness in µm, frequency in Hz and mask thickness in mm. Zero thickness declares bare copper. */
+  pcbStackupMaterials?: {
+    copperConductivitySm?: number;
+    copperRoughnessRmsUm?: number;
+    permittivityFrequencyHz?: number | string;
+    laminateLossTangent?: number;
+    maskThicknessMm?: Distance;
+    maskRelativePermittivity?: number;
+    maskLossTangent?: number;
+  };
   /** Fabricator preset, preserved as supplied. Omitted leaves the preset unset. */
   fabricatorPreset?:
     | "jlcpcb_economy"

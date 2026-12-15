@@ -382,6 +382,7 @@ export interface AutorouterConfig {
     | "single_layer_fanout"
     | "fanout"
     | "dogbone"
+    | "grid_escape"
     | "bus_lanes"
     | "single_layer_routing"
     | /** @deprecated Use "auto_jumper" */ "auto-jumper"
@@ -408,6 +409,8 @@ export type AutorouterPreset =
   | "fanout"
   /** Local pad-to-via fanout without routing to a breakout boundary. */
   | "dogbone"
+  /** Plans a ball grid's signal escapes and plane vias together. */
+  | "grid_escape"
   | "bus_lanes"
   /** Alias for bus_lanes; parsing normalizes to bus_lanes. */
   | "single_layer_routing"
@@ -486,6 +489,7 @@ export const autorouterConfig = z.object({
       "single_layer_fanout",
       "fanout",
       "dogbone",
+      "grid_escape",
       "bus_lanes",
       "single_layer_routing",
       "auto-jumper",
@@ -517,6 +521,7 @@ export const autorouterPreset = z.union([
   z.literal("single_layer_fanout"),
   z.literal("fanout"),
   z.literal("dogbone"),
+  z.literal("grid_escape"),
   z.literal("bus_lanes"),
   z.literal("single_layer_routing").transform(() => "bus_lanes" as const),
   z.literal("auto-jumper"),

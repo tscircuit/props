@@ -3165,6 +3165,12 @@ export interface PcbTransientChannelSimulationProps {
    * default for the simulation consumer to interpret.
    */
   aggressorDisabled?: boolean
+  /**
+   * Which IBIS column every buffer uses. "typical" uses `typ`, "minimum"
+   * uses `min` and "maximum" uses `max`. A value the IBIS file leaves as NA
+   * uses its `typ` column. Default: "typical".
+   */
+  ibisCorner?: "typical" | "minimum" | "maximum"
   children?: ReactNode
 }
 

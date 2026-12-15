@@ -3305,11 +3305,11 @@ export interface PinAttributeMap {
   isGpio?: boolean
   /** Mark a software-controllable pin that must have an explicit control decision. Omitted is unknown. */
   isSoftwareControl?: boolean
-  /** Firmware control requires an output GPIO. firmware_shutdown explicitly permits losing controller power and does not promise firmware wake. Fixed levels and external control are checked against connectivity. Omitted modes are errors on isSoftwareControl pins. */
+  /** Firmware control requires an output GPIO. firmware_shutdown explicitly permits losing controller power and does not promise firmware wake. Fixed levels and external control are checked against connectivity. Omitted modes produce warnings on isSoftwareControl pins. */
   firmwareControlMode?: FirmwareControlMode
   /** Local supply pin names/numbers switched by this control. Used to detect a controller disabling its own supply. */
   controlledPowerPins?: string[]
-  /** Required support hardware for this pin or its selected peripheral mode. Unlike shouldHaveDecouplingCapacitor, absence is an error. */
+  /** Required support hardware for this pin or its selected peripheral mode. Missing hardware produces a compatibility warning. */
   requiresDecouplingCapacitor?: boolean
   /** Local return pin name/number. Defaults to explicitly marked ground pins on the same component. */
   decouplingGroundPin?: string

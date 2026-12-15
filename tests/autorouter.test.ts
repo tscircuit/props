@@ -150,10 +150,11 @@ test("supports fanout presets", () => {
 })
 
 test("supports grid escape preset", () => {
-  expect(autorouterProp.parse("grid_escape")).toBe("grid_escape")
-  expect(autorouterProp.parse({ preset: "grid_escape" })).toMatchObject({
-    preset: "grid_escape",
-  })
+  const preset: AutorouterPreset = "grid_escape"
+  const config: AutorouterConfig = { preset }
+
+  expect(autorouterPreset.parse(preset)).toBe(preset)
+  expect(autorouterConfig.parse(config).preset).toBe(preset)
 })
 
 test("still supports deprecated kebab-case presets", () => {

@@ -6640,6 +6640,7 @@ export interface PcbTransientChannelSimulationProps {
   nearbyCopperInclusionDistance?: Distance
   aggressorPattern?: string
   aggressorDisabled?: boolean
+  probeAtReceiverDie?: boolean
   children?: ReactNode
 }
 /** Parses the props for one PCB transient channel simulation. */
@@ -6653,6 +6654,7 @@ export const pcbTransientChannelSimulationProps = z.object({
     .optional(),
   aggressorPattern: z.string().trim().optional(),
   aggressorDisabled: z.boolean().optional(),
+  probeAtReceiverDie: z.boolean().optional(),
   children: z.custom<ReactNode>().optional(),
 })
 ```

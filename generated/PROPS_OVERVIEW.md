@@ -3165,6 +3165,12 @@ export interface PcbTransientChannelSimulationProps {
    * default for the simulation consumer to interpret.
    */
   aggressorDisabled?: boolean
+  /**
+   * Records every receiver waveform at the receiver's die, behind its package,
+   * instead of at its PCB pin. The die is the IBIS die pad behind the package
+   * R, L and C. Default: false, receivers are recorded at their PCB pins.
+   */
+  probeAtReceiverDie?: boolean
   children?: ReactNode
 }
 

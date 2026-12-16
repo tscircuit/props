@@ -4777,6 +4777,10 @@ stiffenerBaseProps.extend({
 ```typescript
 /** Accepts wire coordinates or complete Circuit JSON route points. */
 export const pcbTraceProps = z.object({
+  connectsTo: z
+    .string()
+    .regex(/^net\.[^\s.]+$/)
+    .optional(),
   layer: layer_ref.optional(),
   thickness: distance.optional(),
   route: z.array(

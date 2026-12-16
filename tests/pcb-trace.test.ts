@@ -128,3 +128,13 @@ test("pcbtrace coordinate shorthand is limited to wires", () => {
     expect(pcbTraceProps.safeParse({ route: [point] }).success).toBe(false)
   }
 })
+
+test("pcbtrace accepts a single net selector for the routed copper", () => {
+  const props = { connectsTo: "net.GND", route: [] } satisfies PcbTraceProps
+  expect(pcbTraceProps.parse(props)).toEqual(props)
+  for (const connectsTo of ["net.", ".R1 > .pin1", "net.A net.B", ["net.A"]]) {
+    expect(pcbTraceProps.safeParse({ route: [], connectsTo }).success).toBe(
+      false,
+    )
+  }
+})

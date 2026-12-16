@@ -339,3 +339,17 @@ test("should parse schOrientation for diode", () => {
   const parsed = diodeProps.parse(raw)
   expect(parsed.schOrientation).toBe("horizontal")
 })
+
+test("should preserve the avalanche flag when set directly", () => {
+  const parsedProps = diodeProps.parse({ name: "diode", avalanche: true })
+  expect(parsedProps.avalanche).toBe(true)
+  expect(parsedProps.standard).toBe(false)
+  expect(parsedProps.variant).toBe("avalanche")
+})
+
+test("should sync variant when a variant flag is set directly", () => {
+  const parsedProps = diodeProps.parse({ name: "diode", schottky: true })
+  expect(parsedProps.schottky).toBe(true)
+  expect(parsedProps.standard).toBe(false)
+  expect(parsedProps.variant).toBe("schottky")
+})

@@ -98,7 +98,7 @@ export interface PillWithRectPadPlatedHoleProps
 }
 
 export interface HoleWithPolygonPadPlatedHoleProps
-  extends Omit<PcbLayoutProps, "pcbRotation" | "layer"> {
+  extends Omit<PcbLayoutProps, "layer"> {
   name?: string
   connectsTo?: string | string[]
   shape: "hole_with_polygon_pad"
@@ -251,7 +251,7 @@ const platedHolePropsByShape = z
       solderMaskMargin: distance.optional(),
       coveredWithSolderMask: z.boolean().optional(),
     }),
-    pcbLayoutProps.omit({ pcbRotation: true, layer: true }).extend({
+    pcbLayoutProps.omit({ layer: true }).extend({
       name: z.string().optional(),
       connectsTo: z.string().or(z.array(z.string())).optional(),
       shape: z.literal("hole_with_polygon_pad"),

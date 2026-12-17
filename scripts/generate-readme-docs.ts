@@ -218,6 +218,11 @@ function generateInterfaceDefinitions(
       interfaceDefinition: `export interface CommonComponentProps extends CommonLayoutProps {
   key?: any
   name: string
+  /**
+   * Example: { A6: { differentialPair: { name: "USB", polarity: "positive" } } }.
+   * Pair names are local to the component instance and must be nonempty after trimming.
+   * Multiple pins may share either polarity ("positive" or "negative"), including passive pins.
+   */
   pinAttributes?: Record<PinLabel, PinAttributeMap>
   supplierPartNumbers?: SupplierPartNumbers
   cadModel?: CadModelProp

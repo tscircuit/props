@@ -1106,6 +1106,7 @@ export interface PinAttributeMap {
   isOutput?: boolean
   isBidirectional?: boolean
   isPassive?: boolean
+  differentialPair?: { name: string; polarity: "positive" | "negative" }
   canUseTriState?: boolean
   isUsingTriState?: boolean
   canUseOpenCollector?: boolean
@@ -1149,6 +1150,12 @@ export const pinAttributeMap = z.object({
   isOutput: z.boolean().optional(),
   isBidirectional: z.boolean().optional(),
   isPassive: z.boolean().optional(),
+  differentialPair: z
+    .object({
+      name: z.string().trim().min(1),
+      polarity: z.enum(["positive", "negative"]),
+    })
+    .optional(),
   canUseTriState: z.boolean().optional(),
   isUsingTriState: z.boolean().optional(),
   canUseOpenCollector: z.boolean().optional(),

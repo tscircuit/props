@@ -23,6 +23,12 @@ export interface PinAttributeMap {
   isBidirectional?: boolean
   /** Whether the pin is a passive component terminal. */
   isPassive?: boolean
+  /**
+   * Groups contacts on this component instance, including passive pins.
+   * The trimmed name must be nonempty. Multiple contacts may share a polarity.
+   * Omit for unpaired pins. No aliases, defaults or changes to other flags.
+   */
+  differentialPair?: { name: string; polarity: "positive" | "negative" }
   /** Whether the pin supports a high-impedance output state. */
   canUseTriState?: boolean
   /** Whether the pin is configured for tri-state operation, not its instantaneous impedance. */
@@ -73,6 +79,12 @@ export const pinAttributeMap = z.object({
   isOutput: z.boolean().optional(),
   isBidirectional: z.boolean().optional(),
   isPassive: z.boolean().optional(),
+  differentialPair: z
+    .object({
+      name: z.string().trim().min(1),
+      polarity: z.enum(["positive", "negative"]),
+    })
+    .optional(),
   canUseTriState: z.boolean().optional(),
   isUsingTriState: z.boolean().optional(),
   canUseOpenCollector: z.boolean().optional(),

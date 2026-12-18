@@ -27,6 +27,14 @@ export const routeLength = z.union([
 ])
 expectTypesMatch<RouteLength, z.input<typeof routeLength>>(true)
 
+// Unit conversion and addition can put equal endpoints a few ULPs apart.
+// Scale the roundoff allowance to the operands, not a fixed PCB distance.
+function exceeds(a: number, b: number, tolerance = 0) {
+  const roundoff =
+    4 * Number.EPSILON * Math.max(Math.abs(a), Math.abs(b), tolerance)
+  return a - b > tolerance + roundoff
+}
+
 /** Validate comparable bounds without resolving selectors or geometry here.
  * Relative values with different references remain independent constraints. */
 export function validateRouteLengths(
@@ -73,7 +81,7 @@ export function validateRouteLengths(
     props.targetLength === undefined
       ? undefined
       : comparable(props.targetLength)
-  if (min && max && min.basis === max.basis && min.amount > max.amount)
+  if (min && max && min.basis === max.basis && exceeds(min.amount, max.amount))
     ctx.addIssue({
       code: z.ZodIssueCode.custom,
       path: ["maxLength"],
@@ -83,11 +91,11 @@ export function validateRouteLengths(
     (target &&
       min &&
       target.basis === min.basis &&
-      target.amount + (props.lengthTolerance ?? 0) < min.amount) ||
+      exceeds(min.amount, target.amount, props.lengthTolerance)) ||
     (target &&
       max &&
       target.basis === max.basis &&
-      target.amount - (props.lengthTolerance ?? 0) > max.amount)
+      exceeds(target.amount, max.amount, props.lengthTolerance))
   )
     ctx.addIssue({
       code: z.ZodIssueCode.custom,

@@ -128,3 +128,58 @@ test("reject malformed tolerances, nonpositive bounds, objects and contradictory
     }).success,
   ).toBe(false)
 })
+
+test("scalar impedance targets and bounds reject unrelated units and partial numbers", () => {
+  for (const value of [
+    "33uF",
+    "100MHz",
+    "1V",
+    "50%",
+    "1.2.3ohm",
+    "50ohm junk",
+    "1kKΩ",
+    "4k7",
+    " ",
+  ]) {
+    for (const suffix of ["", "Min", "Max"]) {
+      expect(
+        busProps.safeParse({
+          connections: ["A"],
+          [`targetImpedance${suffix}`]: value,
+        }).success,
+      ).toBe(false)
+      expect(
+        differentialPairProps.safeParse({
+          positiveConnection: "P",
+          negativeConnection: "N",
+          [`targetDifferentialImpedance${suffix}`]: value,
+        }).success,
+      ).toBe(false)
+    }
+  }
+})
+
+test("scalar and tolerance syntax agree on ohm scaling", () => {
+  for (const [input, expected] of [
+    [" 50 ", 50],
+    ["5e1", 50],
+    ["50R", 50],
+    ["50 Ω", 50],
+    ["0.05k", 50],
+    ["0.05kOhms", 50],
+    ["50mΩ", 0.05],
+    ["1MΩ", 1e6],
+  ] as const) {
+    expect(
+      busProps.parse({ connections: ["A"], targetImpedance: input })
+        .targetImpedance,
+    ).toBe(expected)
+  }
+  expect(
+    busProps.parse({ connections: ["A"], targetImpedance: "0.1±0.01kohms" }),
+  ).toMatchObject({
+    targetImpedance: 100,
+    targetImpedanceMin: 90,
+    targetImpedanceMax: 110,
+  })
+})

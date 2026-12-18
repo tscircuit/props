@@ -164,3 +164,58 @@ test("spacing props keep XML-friendly author input and leave width evaluation to
   expect(parsed.pcbTraceSpacing).toEqual({ widthMultiplier: 3 })
   expect(parsed.pcbSpacingToOtherSignals).toBe(0.2)
 })
+
+test("a length tolerance window may touch an inclusive route bound", () => {
+  const bus = {
+    connections: ["A"],
+    targetLength: "8.2mm",
+    lengthTolerance: "0.1mm",
+  }
+  expect(busProps.safeParse({ ...bus, minLength: "8.3mm" }).success).toBe(true)
+  expect(busProps.safeParse({ ...bus, minLength: "8.300001mm" }).success).toBe(
+    false,
+  )
+
+  const pair = {
+    positiveConnection: "P",
+    negativeConnection: "N",
+    targetLength: "10.3mm",
+    lengthTolerance: "0.1mm",
+  }
+  expect(
+    differentialPairProps.safeParse({ ...pair, maxLength: "10.2mm" }).success,
+  ).toBe(true)
+  expect(
+    differentialPairProps.safeParse({ ...pair, maxLength: "10.199999mm" })
+      .success,
+  ).toBe(false)
+})
+
+test("relative route offsets compare at the same precision as absolute bounds", () => {
+  const relative = (offset: number) => ({
+    reference: "longest_manhattan",
+    of: [".A"],
+    offset,
+  })
+  const bus = {
+    connections: ["A"],
+    targetLength: relative(-8.2),
+    lengthTolerance: 0.1,
+  }
+  expect(
+    busProps.safeParse({ ...bus, maxLength: relative(-8.3) }).success,
+  ).toBe(true)
+  expect(
+    busProps.safeParse({ ...bus, maxLength: relative(-8.300001) }).success,
+  ).toBe(false)
+})
+
+test("equivalent millimetre and mil bounds do not form an empty range", () => {
+  const bus = { connections: ["A"], maxLength: "700mil" }
+  expect(busProps.safeParse({ ...bus, minLength: "17.78mm" }).success).toBe(
+    true,
+  )
+  expect(busProps.safeParse({ ...bus, minLength: "17.780001mm" }).success).toBe(
+    false,
+  )
+})

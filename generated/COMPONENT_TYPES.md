@@ -384,19 +384,35 @@ export const ibisModelDefinition = z.object({
 ### impedanceTarget
 
 ```typescript
+/** Scalar ohm target or a tolerance string, e.g. "50±25ohm".
+ * Input remains XML-compatible. Component parsing expands tolerance strings
+ * to the scalar target and its Min/Max sibling props, all in ohms. */
+export type ImpedanceTarget = number | string
+const quantity = /^([+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?)\s*(.*?)$/i
+const ohmUnit = /^(?:[fpnuµμmkKMGT]?(?:Ω|ohm)|milliohm|[Mm]egohm)$/
+const normalizeUnit = (unit: string) => unit.replace(/ohms?$/i, "ohm")
+
+// The generic resistance schema drops unrelated units, e.g. "33uF".
+// Validate the entire input before delegating SI scaling to circuit-json.
+function scalarOhms(value: string, ctx: z.RefinementCtx) {
+  const match = value.trim().match(quantity)
+  if (match) {
+    const unit = normalizeUnit(match[2]!)
+    if (!unit || unit === "R") return Number(match[1])
+    if (ohmUnit.test(unit) || /^[fpnuµμmkKMGT]$/.test(unit))
+      return `${match[1]}${unit}`
+  }
+  ctx.addIssue({
+    code: z.ZodIssueCode.custom,
+    message: "Expected a scalar impedance in ohms",
+  })
+  return z.NEVER
+}
 export const positiveImpedance = z
-  .union([
-    z.number(),
-    z
-      .string()
-      .refine(
-        (value) => !/(?:±|\+\/-)/.test(value),
-        "Use a scalar impedance for explicit bounds",
-      ),
-  ])
+  .union([z.number(), z.string().transform(scalarOhms)])
   .pipe(resistance)
   .pipe(z.number().positive().finite())
-const quantity = /^([+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?)\s*(.*?)$/i
+
 const tolerantImpedance = z
   .string()
   .regex(/(?:±|\+\/-)/)
@@ -411,10 +427,11 @@ const tolerantImpedance = z
       })
       return z.NEVER
     }
-    const ohmUnit = /^(?:[yzafpnumkKMGTPEZYµμ])?(?:ohms?|Ω)$/i
+    const nominalUnit = normalizeUnit(nominal[2]!)
+    const toleranceUnit = normalizeUnit(tolerance[2]!)
     if (
-      (nominal[2] && !ohmUnit.test(nominal[2])) ||
-      (tolerance[2] && !ohmUnit.test(tolerance[2]))
+      (nominalUnit && !ohmUnit.test(nominalUnit)) ||
+      (toleranceUnit && !ohmUnit.test(toleranceUnit))
     ) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
@@ -424,10 +441,10 @@ const tolerantImpedance = z
       return z.NEVER
     }
     const nominalValue = resistance.safeParse(
-      `${nominal[1]}${nominal[2] || tolerance[2] || "ohm"}`,
+      `${nominal[1]}${nominalUnit || toleranceUnit || "ohm"}`,
     )
     const toleranceValue = resistance.safeParse(
-      `${tolerance[1]}${tolerance[2] || nominal[2] || "ohm"}`,
+      `${tolerance[1]}${toleranceUnit || nominalUnit || "ohm"}`,
     )
     if (
       !nominalValue.success ||

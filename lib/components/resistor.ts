@@ -62,19 +62,47 @@ const resistorFootprintProp: z.ZodType<ResistorFootprint> = footprintProp
   .optional()
   .transform(mapResistorFootprint)
 
+const STRICT_NUMBER_PATTERN = /^[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?$/i
+
 export const resistorProps = commonComponentProps.extend({
   footprint: resistorFootprintProp,
   resistance,
   tolerance: z
     .union([z.string(), z.number()])
-    .transform((val) => {
-      if (typeof val === "string") {
-        if (val.endsWith("%")) {
-          return parseFloat(val.slice(0, -1)) / 100
+    .transform((val, ctx) => {
+      if (typeof val === "number") {
+        if (!Number.isFinite(val)) {
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            message: "Tolerance must be a finite number",
+          })
+          return z.NEVER
         }
-        return parseFloat(val)
+        return val
       }
-      return val
+
+      const trimmed = val.trim()
+      const isPercent = trimmed.endsWith("%")
+      const numericPart = isPercent ? trimmed.slice(0, -1).trim() : trimmed
+
+      if (!STRICT_NUMBER_PATTERN.test(numericPart)) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: `Invalid tolerance "${val}"`,
+        })
+        return z.NEVER
+      }
+
+      const parsed = Number(numericPart)
+      if (!Number.isFinite(parsed)) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: `Invalid tolerance "${val}"`,
+        })
+        return z.NEVER
+      }
+
+      return isPercent ? parsed / 100 : parsed
     })
     .pipe(
       z

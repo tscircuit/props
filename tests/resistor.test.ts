@@ -58,3 +58,37 @@ test("should preserve non-generic resistor footprints", () => {
   const parsed = resistorProps.parse(raw)
   expect(parsed.footprint).toBe("kicad:R_0402_1005Metric")
 })
+
+test("should parse trimmed tolerance strings and reject malformed tolerance strings", () => {
+  expect(
+    resistorProps.parse({ name: "R5", resistance: "1k", tolerance: " 1% " })
+      .tolerance,
+  ).toBeCloseTo(0.01)
+  expect(
+    resistorProps.parse({ name: "R6", resistance: "1k", tolerance: "0.5%" })
+      .tolerance,
+  ).toBeCloseTo(0.005)
+  expect(
+    resistorProps.parse({ name: "R7", resistance: "1k", tolerance: "0.05" })
+      .tolerance,
+  ).toBeCloseTo(0.05)
+
+  for (const invalid of [
+    "1%abc",
+    "5%%",
+    "0.5ppm",
+    "0.05abc",
+    "",
+    "%",
+    "150%",
+    "-1%",
+    "Infinity",
+  ]) {
+    const result = resistorProps.safeParse({
+      name: "R_bad",
+      resistance: "1k",
+      tolerance: invalid,
+    })
+    expect(result.success).toBe(false)
+  }
+})

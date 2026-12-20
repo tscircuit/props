@@ -2,8 +2,12 @@ import { ms } from "circuit-json"
 import { z } from "zod"
 
 /** A plain decimal number, so `Number`'s hex, blank and `Infinity` quirks are rejected. */
-const decimal = (text: string) =>
-  Number.parseFloat(text) === Number(text) ? Number(text) : Number.NaN
+const decimal = (text: string) => {
+  const parsed = Number(text)
+  return Number.isFinite(parsed) && Number.parseFloat(text) === parsed
+    ? parsed
+    : Number.NaN
+}
 
 /** Parses a number, or a string with one of `units` as its suffix, scaled by that unit. */
 const quantity = (units: Record<string, number>, message: string) => {
@@ -16,7 +20,7 @@ const quantity = (units: Record<string, number>, message: string) => {
         const unit = suffixes.find((suffix) => value.endsWith(suffix))!
         const scaled =
           decimal(value.slice(0, value.length - unit.length)) * units[unit]!
-        if (Number.isNaN(scaled)) {
+        if (!Number.isFinite(scaled)) {
           ctx.addIssue({ code: z.ZodIssueCode.custom, message })
           return z.NEVER
         }
@@ -55,13 +59,13 @@ const unitIntervals = z
 
 export const signalTimeOrUi = z.union([
   unitIntervals,
-  ms.pipe(z.number().nonnegative()),
+  ms.pipe(z.number().finite().nonnegative()),
 ])
 
 const durationMessage = "duration must be finite and greater than zero."
 const positiveTimeOrUi = z.union([
   unitIntervals.refine((value) => value !== "0UI"),
-  ms.pipe(z.number().positive()),
+  ms.pipe(z.number().finite().positive()),
 ])
 
 /** Strictly positive time or UI, with the RFC diagnostic for every rejected value. UI is resolved by core at the block bit rate. */

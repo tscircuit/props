@@ -40,9 +40,9 @@ export interface PcbDriverReceiverChannelProps {
 
 export const pcbDriverReceiverChannelProps = z
   .object({
-    name: z.string().trim(),
+    name: z.string().trim().min(1),
     driverRef: signalEndpoint,
-    receiverRef: z.union([signalEndpoint, z.array(signalEndpoint)]),
+    receiverRef: z.union([signalEndpoint, z.array(signalEndpoint).min(1)]),
     bitRate: signalBitRate.optional(),
     pattern: z.string().trim().default("prbs7"),
     seed: z.number().int().optional(),
@@ -53,7 +53,7 @@ export const pcbDriverReceiverChannelProps = z
     if (seed === undefined || !["prbs7", "prbs15", "prbs31"].includes(pattern))
       return
     const max = 2 ** Number(pattern.slice(4)) - 1
-    if (seed > max) {
+    if (seed < 1 || seed > max) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
         path: ["seed"],

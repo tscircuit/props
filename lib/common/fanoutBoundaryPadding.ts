@@ -16,9 +16,11 @@ export interface DirectionalFanoutBoundaryPadding {
  */
 export type FanoutBoundaryPadding = Distance | DirectionalFanoutBoundaryPadding
 
-const nonnegativeDistance = distance.refine((value) => value >= 0, {
-  message: "Fanout boundary padding cannot be negative",
-})
+const nonnegativeDistance = distance
+  .pipe(z.number().finite())
+  .refine((value) => value >= 0, {
+    message: "Fanout boundary padding cannot be negative",
+  })
 
 export const fanoutBoundaryPadding = z.union([
   nonnegativeDistance,

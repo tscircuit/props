@@ -1812,6 +1812,7 @@ export interface DatasheetPropsInput {
   }
   pinout: Named & {
     caption: string
+    /** Each physical pin number must be unique. Signal names may repeat. */
     pins: Array<
       [
         pinNumber: number,

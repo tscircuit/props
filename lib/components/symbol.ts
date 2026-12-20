@@ -30,12 +30,17 @@ export interface SymbolProps {
   name?: string
 }
 
+const finiteDistance = distance.refine(
+  Number.isFinite,
+  "viewbox bounds must be finite",
+)
+
 const symbolViewboxBounds = z
   .object({
-    minX: distance,
-    maxX: distance,
-    minY: distance,
-    maxY: distance,
+    minX: finiteDistance,
+    maxX: finiteDistance,
+    minY: finiteDistance,
+    maxY: finiteDistance,
   })
   .refine((bounds) => bounds.maxX > bounds.minX, {
     message: "viewbox maxX must exceed minX",

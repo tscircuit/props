@@ -54,8 +54,7 @@ export const schematicBoxProps = z
   .refine(
     (elm) =>
       !(
-        elm.width !== undefined &&
-        elm.height !== undefined &&
+        (elm.width !== undefined || elm.height !== undefined) &&
         Array.isArray(elm.overlay) &&
         elm.overlay.length > 0
       ),

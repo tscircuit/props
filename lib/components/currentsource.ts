@@ -8,6 +8,7 @@ import { createConnectionsProp } from "lib/common/connectionsProp"
 import type { Connections } from "lib/utility-types/connections-and-selectors"
 import { expectTypesMatch } from "lib/typecheck"
 import { z } from "zod"
+import { dutyCyclePercentage } from "../common/duty-cycle-percentage"
 import { type WaveShape } from "./voltagesource"
 
 export const currentSourcePinLabels = ["pin1", "pin2", "pos", "neg"] as const
@@ -28,31 +29,13 @@ export interface CurrentSourceProps<PinLabel extends string = string>
   connections?: Connections<CurrentSourcePinLabels>
 }
 
-const percentage = z
-  .union([z.string(), z.number()])
-  .transform((val) => {
-    if (typeof val === "string") {
-      if (val.endsWith("%")) {
-        return parseFloat(val.slice(0, -1)) / 100
-      }
-      return parseFloat(val)
-    }
-    return val
-  })
-  .pipe(
-    z
-      .number()
-      .min(0, "Duty cycle must be non-negative")
-      .max(1, "Duty cycle cannot be greater than 100%"),
-  )
-
 export const currentSourceProps = commonComponentProps.extend({
   current: current.optional(),
   frequency: frequency.optional(),
   peakToPeakCurrent: current.optional(),
   waveShape: z.enum(["sinewave", "square", "triangle", "sawtooth"]).optional(),
   phase: rotation.optional(),
-  dutyCycle: percentage.optional(),
+  dutyCycle: dutyCyclePercentage.optional(),
   acMagnitude: current.optional(),
   acPhase: rotation.optional(),
   connections: createConnectionsProp(currentSourcePinLabels).optional(),

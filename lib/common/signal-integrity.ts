@@ -6,7 +6,7 @@ const decimal = (text: string) =>
   Number.parseFloat(text) === Number(text) ? Number(text) : Number.NaN
 
 /** Parses a number, or a string with one of `units` as its suffix, scaled by that unit. */
-const quantity = (units: Record<string, number>, message: string) => {
+export const quantity = (units: Record<string, number>, message: string) => {
   const suffixes = Object.keys(units).sort((a, b) => b.length - a.length)
   return z
     .union([

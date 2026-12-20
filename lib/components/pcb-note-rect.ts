@@ -14,17 +14,27 @@ export interface PcbNoteRectProps extends Omit<PcbLayoutProps, "pcbRotation"> {
   cornerRadius?: string | number
 }
 
+const positiveDistance = distance.refine(
+  (value) => Number.isFinite(value) && value > 0,
+  "Distance must be a positive finite number",
+)
+
+const nonNegativeDistance = distance.refine(
+  (value) => Number.isFinite(value) && value >= 0,
+  "Distance must be a non-negative finite number",
+)
+
 export const pcbNoteRectProps = pcbLayoutProps
   .omit({ pcbRotation: true })
   .extend({
-    width: distance,
-    height: distance,
-    strokeWidth: distance.optional(),
+    width: positiveDistance,
+    height: positiveDistance,
+    strokeWidth: nonNegativeDistance.optional(),
     isFilled: z.boolean().optional(),
     hasStroke: z.boolean().optional(),
     isStrokeDashed: z.boolean().optional(),
     color: z.string().optional(),
-    cornerRadius: distance.optional(),
+    cornerRadius: nonNegativeDistance.optional(),
   })
 
 expectTypesMatch<PcbNoteRectProps, z.input<typeof pcbNoteRectProps>>(true)

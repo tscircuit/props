@@ -25,9 +25,21 @@ export interface AnalogDigitalStimulusProps {
 }
 export const analogDigitalStimulusProps = z
   .object({
-    name: z.string().min(1),
-    simulationRef: z.string().min(1),
-    sourcePinRef: z.string().min(1),
+    name: z
+      .string()
+      .refine((value) => value.trim().length > 0, "name must not be empty"),
+    simulationRef: z
+      .string()
+      .refine(
+        (value) => value.trim().length > 0,
+        "simulationRef must not be empty",
+      ),
+    sourcePinRef: z
+      .string()
+      .refine(
+        (value) => value.trim().length > 0,
+        "sourcePinRef must not be empty",
+      ),
     bitDuration: ms.refine(
       (milliseconds) => Number.isFinite(milliseconds) && milliseconds > 0,
     ),

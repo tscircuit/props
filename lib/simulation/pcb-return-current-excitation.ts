@@ -39,17 +39,19 @@ export interface PcbReturnCurrentExcitationProps {
   returnSinkLayer?: LayerRefInput
 }
 
-const selector = z.string().trim()
+const selector = z.string().trim().min(1)
+const positiveCurrent = current.pipe(z.number().finite().positive())
+const positiveResistance = resistance.pipe(z.number().finite().positive())
 export const pcbReturnCurrentExcitationProps = z.object({
   name: z.string().trim().optional(),
   source: selector,
   load: selector,
   ground: selector,
-  current,
+  current: positiveCurrent,
   returnSource: selector,
   returnSink: selector,
-  sourceResistance: resistance,
-  loadResistance: resistance,
+  sourceResistance: positiveResistance,
+  loadResistance: positiveResistance,
   trace: selector.optional(),
   returnSourceLayer: layer_ref.optional(),
   returnSinkLayer: layer_ref.optional(),

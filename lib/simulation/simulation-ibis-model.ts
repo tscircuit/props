@@ -8,7 +8,9 @@ export interface SimulationIbisModelProps extends IbisModelDefinition {
   componentRef: string
 }
 export const simulationIbisModelProps = ibisModelDefinition.extend({
-  componentRef: z.string(),
+  componentRef: z
+    .string()
+    .refine((value) => value.trim().length > 0, "componentRef cannot be empty"),
 })
 expectTypesMatch<
   SimulationIbisModelProps,

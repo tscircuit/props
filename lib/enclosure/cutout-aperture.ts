@@ -96,11 +96,14 @@ export type EnclosureCutoutApertureProps =
   | RectEnclosureCutoutApertureProps
   | CircleEnclosureCutoutApertureProps
 
+const finiteDistance = distance.pipe(z.number().finite())
+const positiveDistance = distance.pipe(z.number().finite().positive())
+
 export const cutoutApertureBaseProps = z.object({
-  margin: distance.optional(),
-  widthDimensionOffset: distance.optional(),
-  heightDimensionOffset: distance.optional(),
-  depth: distance.optional(),
+  margin: finiteDistance.optional(),
+  widthDimensionOffset: finiteDistance.optional(),
+  heightDimensionOffset: finiteDistance.optional(),
+  depth: positiveDistance.optional(),
 })
 
 const apertureOnlyProps = cutoutApertureBaseProps.shape

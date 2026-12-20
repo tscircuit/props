@@ -54,18 +54,42 @@ export const analogAnalysisSimulationBaseProps = {
   children: z.custom<ReactNode>().optional(),
 }
 
-export const analogSimulationProps = z.object({
-  name: z.string().optional(),
-  simulationType: z
-    .literal("spice_transient_analysis")
-    .default("spice_transient_analysis"),
-  duration: ms.optional(),
-  startTime: ms.optional(),
-  timePerStep: ms.optional(),
-  spiceEngine: spiceEngine.optional(),
-  spiceOptions: spiceOptions.optional(),
-  graphIndependentAxes: z.boolean().optional(),
-})
+const positiveMilliseconds = ms.refine(
+  (milliseconds) => Number.isFinite(milliseconds) && milliseconds > 0,
+  "Time must be positive",
+)
+
+export const analogSimulationProps = z
+  .object({
+    name: z.string().optional(),
+    simulationType: z
+      .literal("spice_transient_analysis")
+      .default("spice_transient_analysis"),
+    duration: positiveMilliseconds.optional(),
+    startTime: ms
+      .refine(
+        (milliseconds) => Number.isFinite(milliseconds) && milliseconds >= 0,
+        "startTime must be non-negative",
+      )
+      .optional(),
+    timePerStep: positiveMilliseconds.optional(),
+    spiceEngine: spiceEngine.optional(),
+    spiceOptions: spiceOptions.optional(),
+    graphIndependentAxes: z.boolean().optional(),
+  })
+  .superRefine((simulation, context) => {
+    if (
+      simulation.startTime !== undefined &&
+      simulation.duration !== undefined &&
+      simulation.startTime > simulation.duration
+    ) {
+      context.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["startTime"],
+        message: "startTime must be between zero and duration",
+      })
+    }
+  })
 
 expectTypesMatch<AnalogSimulationProps, z.input<typeof analogSimulationProps>>(
   true,

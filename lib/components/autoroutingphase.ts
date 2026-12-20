@@ -89,10 +89,18 @@ export const autoroutingPhaseProps = z
     region: z
       .object({
         shape: z.literal("rect").optional(),
-        minX: z.number(),
-        maxX: z.number(),
-        minY: z.number(),
-        maxY: z.number(),
+        minX: z.number().finite(),
+        maxX: z.number().finite(),
+        minY: z.number().finite(),
+        maxY: z.number().finite(),
+      })
+      .refine((region) => region.minX <= region.maxX, {
+        message: "region.minX must be less than or equal to region.maxX",
+        path: ["minX"],
+      })
+      .refine((region) => region.minY <= region.maxY, {
+        message: "region.minY must be less than or equal to region.maxY",
+        path: ["minY"],
       })
       .optional(),
     connection: z.string().optional(),

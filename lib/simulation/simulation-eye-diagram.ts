@@ -15,13 +15,27 @@ export interface SimulationEyeDiagramProps {
   endTime?: string | number
 }
 
-export const simulationEyeDiagramProps = z.object({
-  name: z.string().trim(),
-  simulationRef: z.string().trim(),
-  channelRef: z.array(z.string().trim()).optional(),
-  startTime: signalTimeOrUi.optional(),
-  endTime: signalTimeOrUi.optional(),
-})
+export const simulationEyeDiagramProps = z
+  .object({
+    name: z.string().trim().min(1),
+    simulationRef: z.string().trim().min(1),
+    channelRef: z.array(z.string().trim().min(1)).optional(),
+    startTime: signalTimeOrUi.optional(),
+    endTime: signalTimeOrUi.optional(),
+  })
+  .superRefine((value, ctx) => {
+    if (
+      typeof value.startTime === "number" &&
+      typeof value.endTime === "number" &&
+      value.endTime <= value.startTime
+    ) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["endTime"],
+        message: "endTime must be greater than startTime",
+      })
+    }
+  })
 
 expectTypesMatch<
   SimulationEyeDiagramProps,

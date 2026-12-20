@@ -33,6 +33,7 @@ interface FigureFrame extends Named {
 interface PlotAxis {
   label: string
   domain?: [min: number, max: number]
+  /** Strictly increasing values within the domain, if supplied. */
   ticks?: number[]
 }
 
@@ -125,6 +126,7 @@ export interface DatasheetPropsInput {
   }
   pinout: Named & {
     caption: string
+    /** Each physical pin number must be unique. Signal names may repeat. */
     pins: Array<
       [
         pinNumber: number,

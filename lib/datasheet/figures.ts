@@ -37,7 +37,19 @@ export const datasheetPinoutProps = named.extend({
         nonEmptyString,
       ]),
     )
-    .min(2),
+    .min(2)
+    .superRefine((pins, ctx) => {
+      const numbers = new Set<number>()
+      pins.forEach(([number], i) => {
+        if (numbers.has(number))
+          ctx.addIssue({
+            code: "custom",
+            path: [i, 0],
+            message: `Duplicate pin number ${number}`,
+          })
+        numbers.add(number)
+      })
+    }),
   view: z.enum(["top", "bottom"]).default("top"),
   outline: z.enum(["dip", "small_outline"]).optional(),
   packageLabels: z.array(nonEmptyString).min(1).optional(),
@@ -45,14 +57,31 @@ export const datasheetPinoutProps = named.extend({
   showTable: z.boolean().default(true),
 })
 
-const axis = z.object({
-  label: nonEmptyString,
-  domain: z
-    .tuple([finite, finite])
-    .refine(([low, high]) => low < high, "Use an increasing domain")
-    .optional(),
-  ticks: z.array(finite).min(2).optional(),
-})
+const axis = z
+  .object({
+    label: nonEmptyString,
+    domain: z
+      .tuple([finite, finite])
+      .refine(([low, high]) => low < high, "Use an increasing domain")
+      .optional(),
+    ticks: z.array(finite).min(2).optional(),
+  })
+  .superRefine(({ ticks, domain }, ctx) => {
+    ticks?.forEach((tick, i) => {
+      if (i > 0 && tick <= ticks[i - 1]!)
+        ctx.addIssue({
+          code: "custom",
+          path: ["ticks", i],
+          message: "Use strictly increasing ticks",
+        })
+      else if (domain && (tick < domain[0] || tick > domain[1]))
+        ctx.addIssue({
+          code: "custom",
+          path: ["ticks", i],
+          message: "Keep ticks within the axis domain",
+        })
+    })
+  })
 export const datasheetPlotProps = named.extend({
   caption: nonEmptyString,
   xAxis: axis,

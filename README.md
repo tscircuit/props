@@ -1532,6 +1532,8 @@ export interface NetProps {
   highlightColor?: string;
   isPowerNet?: boolean;
   isGroundNet?: boolean;
+  /** Optional inrush budget. For a load switch, put the shared budget on its input net. */
+  startup?: NetStartup;
   nominalTraceWidth?: Distance;
   // Minimum edge-to-edge clearance from a trace to a different net's trace,
   // pad, or via copper on a shared layer. Numbers are mm. Use the largest

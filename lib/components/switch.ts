@@ -58,6 +58,28 @@ export const switchProps = commonComponentProps
       .pipe(z.record(z.string(), connectionTarget))
       .optional(),
   })
+  .superRefine((props, ctx) => {
+    const typeFlags = (["spst", "spdt", "dpst", "dpdt"] as const).filter(
+      (flag) => props[flag],
+    )
+    if (typeFlags.length > 1) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: `Conflicting switch type flags: ${typeFlags.join(", ")}. Set only one of spst, spdt, dpst, dpdt.`,
+        path: [typeFlags[1]!],
+      })
+    } else if (
+      props.type &&
+      typeFlags.length === 1 &&
+      typeFlags[0] !== props.type
+    ) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: `Switch type "${props.type}" conflicts with the "${typeFlags[0]}" flag.`,
+        path: [typeFlags[0]!],
+      })
+    }
+  })
   .transform((props) => {
     const updatedProps: SwitchProps = { ...props }
 

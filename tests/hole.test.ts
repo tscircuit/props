@@ -100,6 +100,36 @@ test("circle holes reject missing, conflicting, non-positive, or non-finite dime
     expect(() => holeProps.parse({ holeDiameter: invalid })).toThrow()
     expect(() => holeProps.parse({ radius: invalid })).toThrow()
   }
+
+  // Derived pair must also remain finite and strictly positive at IEEE-754 limits.
+  expect(() => holeProps.parse({ radius: Number.MAX_VALUE })).toThrow()
+  expect(() => holeProps.parse({ diameter: Number.MIN_VALUE })).toThrow()
+  expect(() => holeProps.parse({ holeDiameter: Number.MIN_VALUE })).toThrow()
+
+  const maxFiniteCircle = holeProps.parse({ radius: Number.MAX_VALUE / 2 })
+  if (
+    maxFiniteCircle.shape === undefined ||
+    maxFiniteCircle.shape === "circle"
+  ) {
+    expect(Number.isFinite(maxFiniteCircle.diameter)).toBe(true)
+    expect(maxFiniteCircle.diameter).toBe(Number.MAX_VALUE)
+    expect(maxFiniteCircle.radius).toBe(Number.MAX_VALUE / 2)
+  } else {
+    throw new Error("Expected circle hole props")
+  }
+
+  const minPositiveCircle = holeProps.parse({
+    holeDiameter: Number.MIN_VALUE * 2,
+  })
+  if (
+    minPositiveCircle.shape === undefined ||
+    minPositiveCircle.shape === "circle"
+  ) {
+    expect(minPositiveCircle.diameter).toBe(Number.MIN_VALUE * 2)
+    expect(minPositiveCircle.radius).toBe(Number.MIN_VALUE)
+  } else {
+    throw new Error("Expected circle hole props")
+  }
 })
 
 test("pill holes require width and height", () => {

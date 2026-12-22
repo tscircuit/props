@@ -5,12 +5,12 @@ import { z } from "zod"
 
 const DIMENSION_MATCH_EPSILON_MM = 1e-6
 
-const positiveHoleDistance = distance.refine(
-  (value) => Number.isFinite(value) && value > 0,
-  {
-    message: "Hole dimension must be a finite positive distance",
-  },
-)
+const isFinitePositive = (value: number): boolean =>
+  Number.isFinite(value) && value > 0
+
+const positiveHoleDistance = distance.refine(isFinitePositive, {
+  message: "Hole dimension must be a finite positive distance",
+})
 
 export interface CircleHoleProps extends PcbLayoutProps {
   name?: string
@@ -102,6 +102,25 @@ const circleHoleProps = pcbLayoutProps
         path: ["radius"],
         message:
           "radius must be half of diameter or holeDiameter when both are specified",
+      })
+    }
+
+    const derivedDiameter =
+      resolvedDiameter !== undefined ? resolvedDiameter : 2 * d.radius!
+    if (!isFinitePositive(derivedDiameter)) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["radius"],
+        message: "Derived hole diameter must be a finite positive distance",
+      })
+    }
+
+    const derivedRadius = d.radius ?? derivedDiameter / 2
+    if (!isFinitePositive(derivedRadius)) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: [d.diameter !== undefined ? "diameter" : "holeDiameter"],
+        message: "Derived hole radius must be a finite positive distance",
       })
     }
   })

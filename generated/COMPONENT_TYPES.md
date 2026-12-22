@@ -4181,7 +4181,7 @@ export interface NetProps {
   // applicable existing minimum or requirement from either net.
   minTraceClearance?: Distance
 }
-/** Minimum series resistance in ohms throughout charging, with no bypass. */
+/** Parse net constraints into SI units and leave unspecified limits absent. */
 export const netProps = z.object({
   name: z.string(),
   connectsTo: z.string().or(z.array(z.string())).optional(),

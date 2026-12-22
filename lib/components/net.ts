@@ -24,6 +24,7 @@ const scalar = (unit: string) =>
       typeof v === "string" && Number.isFinite(Number(v)) ? Number(v) : v,
     )
 const positive = z.number().finite().positive()
+
 /** Configuration for a named electrical net. */
 export interface NetProps {
   name: string
@@ -47,6 +48,7 @@ export interface NetProps {
   minTraceClearance?: Distance
 }
 
+/** Parse net constraints into SI units and leave unspecified limits absent. */
 export const netProps = z.object({
   name: z.string(),
   connectsTo: z.string().or(z.array(z.string())).optional(),

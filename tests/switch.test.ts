@@ -88,3 +88,25 @@ test.each(["pin3", [3], ["invalid label"], [""]])(
     )
   },
 )
+
+test("should reject conflicting switch type flags", () => {
+  expect(
+    switchProps.safeParse({ name: "SW1", spst: true, dpdt: true }).success,
+  ).toBe(false)
+})
+
+test("should reject a switch type that conflicts with a type flag", () => {
+  expect(
+    switchProps.safeParse({ name: "SW1", type: "spst", dpdt: true }).success,
+  ).toBe(false)
+})
+
+test("should accept a switch type that matches its type flag", () => {
+  const parsedProps = switchProps.parse({
+    name: "SW1",
+    type: "dpdt",
+    dpdt: true,
+  })
+  expect(parsedProps.type).toBe("dpdt")
+  expect(parsedProps.dpdt).toBe(true)
+})

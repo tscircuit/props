@@ -4173,7 +4173,6 @@ export interface NetProps {
   isGroundNet?: boolean
   nominalVoltage?: number | string
   maxChargingCurrent?: number | string
-  minPrechargeResistance?: number | string
   nominalTraceWidth?: Distance
   // Minimum edge-to-edge clearance from a trace to a different net's trace,
   // pad, or via copper on a shared layer. Numbers are mm. Use the largest
@@ -4188,14 +4187,13 @@ export const netProps = z.object({
   highlightColor: z.string().optional(),
   isPowerNet: z.boolean().optional(),
   isGroundNet: z.boolean().optional(),
-  nominalVoltage: scalar("[munµμk]?V").pipe(voltage).pipe(positive).optional(),
+  nominalVoltage: scalar("[munµμk]?V")
+    .pipe(voltage)
+    .pipe(z.number().finite().positive())
+    .optional(),
   maxChargingCurrent: scalar("[munµμk]?A")
     .pipe(current)
     .pipe(z.number().finite().nonnegative())
-    .optional(),
-  minPrechargeResistance: scalar("[mkM]?(?:ohm|Ω)")
-    .pipe(resistance)
-    .pipe(positive)
     .optional(),
   nominalTraceWidth: distance.optional(),
   minTraceClearance: distance

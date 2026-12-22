@@ -1,4 +1,4 @@
-import { current, distance, resistance, voltage } from "circuit-json"
+import { current, distance, voltage } from "circuit-json"
 import { z } from "zod"
 import type { Distance } from "lib/common/distance"
 import { expectTypesMatch } from "lib/typecheck"
@@ -23,7 +23,6 @@ const scalar = (unit: string) =>
     .transform((v) =>
       typeof v === "string" && Number.isFinite(Number(v)) ? Number(v) : v,
     )
-const positive = z.number().finite().positive()
 
 /** Configuration for a named electrical net. */
 export interface NetProps {
@@ -37,8 +36,6 @@ export interface NetProps {
   nominalVoltage?: number | string
   /** Maximum current for charging capacitors after other loads, in A. Zero means none available. */
   maxChargingCurrent?: number | string
-  /** Minimum series resistance in ohms throughout charging, with no bypass. */
-  minPrechargeResistance?: number | string
   nominalTraceWidth?: Distance
   // Minimum edge-to-edge clearance from a trace to a different net's trace,
   // pad, or via copper on a shared layer. Numbers are mm. Use the largest
@@ -54,14 +51,13 @@ export const netProps = z.object({
   highlightColor: z.string().optional(),
   isPowerNet: z.boolean().optional(),
   isGroundNet: z.boolean().optional(),
-  nominalVoltage: scalar("[munµμk]?V").pipe(voltage).pipe(positive).optional(),
+  nominalVoltage: scalar("[munµμk]?V")
+    .pipe(voltage)
+    .pipe(z.number().finite().positive())
+    .optional(),
   maxChargingCurrent: scalar("[munµμk]?A")
     .pipe(current)
     .pipe(z.number().finite().nonnegative())
-    .optional(),
-  minPrechargeResistance: scalar("[mkM]?(?:ohm|Ω)")
-    .pipe(resistance)
-    .pipe(positive)
     .optional(),
   nominalTraceWidth: distance.optional(),
   minTraceClearance: distance

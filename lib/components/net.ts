@@ -3,18 +3,6 @@ import { z } from "zod"
 import type { Distance } from "lib/common/distance"
 import { expectTypesMatch } from "lib/typecheck"
 
-/** A single turn-on event. No source or component ratings are assumed. */
-export interface NetStartup {
-  /** Voltage step in V, e.g. "9V". Use the remaining step for a precharged rail. */
-  voltage: number | string
-  /** Charging budget in A after other loads, e.g. "500mA". Zero means exhausted. */
-  availableCurrent: number | string
-  /** Maximum slew on this rail in V/s, or a string such as "0.5V/ms". */
-  maxSlewRate?: number | string
-  // Minimum series resistance in ohms, only for an unbypassed charging path.
-  minPrechargeResistance?: number | string
-}
-
 // The general SI parser also accepts unrelated unit suffixes. Reject those
 // before conversion so a mistaken time or power rating cannot set the budget.
 const scalar = (unit: string) =>
@@ -36,29 +24,6 @@ const scalar = (unit: string) =>
       typeof v === "string" && Number.isFinite(Number(v)) ? Number(v) : v,
     )
 const positive = z.number().finite().positive()
-const netStartup = z
-  .object({
-    voltage: scalar("[munµμk]?V").pipe(voltage).pipe(positive),
-    availableCurrent: scalar("[munµμk]?A")
-      .pipe(current)
-      .pipe(z.number().finite().nonnegative()),
-    maxSlewRate: scalar("V/(?:s|ms|us|µs|μs)")
-      .transform((value) => {
-        if (typeof value === "number") return value
-        const [volts, unit] = value.split("V/")
-        return (
-          Number(volts) * (unit === "ms" ? 1e3 : unit && unit !== "s" ? 1e6 : 1)
-        )
-      })
-      .pipe(positive)
-      .optional(),
-    minPrechargeResistance: scalar("[mkM]?(?:ohm|Ω)")
-      .pipe(resistance)
-      .pipe(positive)
-      .optional(),
-  })
-  .strict()
-
 /** Configuration for a named electrical net. */
 export interface NetProps {
   name: string
@@ -67,8 +32,14 @@ export interface NetProps {
   highlightColor?: string
   isPowerNet?: boolean
   isGroundNet?: boolean
-  /** Optional inrush budget. For a load switch, put the shared budget on its input net. */
-  startup?: NetStartup
+  /** Operating voltage in V, e.g. "9V". Inrush checks assume charging from 0 V. */
+  nominalVoltage?: number | string
+  /** Maximum current for charging capacitors after other loads, in A. Zero means none available. */
+  maxChargingCurrent?: number | string
+  /** Maximum voltage rise rate on this net in V/s, e.g. "0.5V/ms". */
+  maxSlewRate?: number | string
+  /** Minimum series resistance in ohms throughout charging, with no bypass. */
+  minPrechargeResistance?: number | string
   nominalTraceWidth?: Distance
   // Minimum edge-to-edge clearance from a trace to a different net's trace,
   // pad, or via copper on a shared layer. Numbers are mm. Use the largest
@@ -83,7 +54,25 @@ export const netProps = z.object({
   highlightColor: z.string().optional(),
   isPowerNet: z.boolean().optional(),
   isGroundNet: z.boolean().optional(),
-  startup: netStartup.optional(),
+  nominalVoltage: scalar("[munµμk]?V").pipe(voltage).pipe(positive).optional(),
+  maxChargingCurrent: scalar("[munµμk]?A")
+    .pipe(current)
+    .pipe(z.number().finite().nonnegative())
+    .optional(),
+  maxSlewRate: scalar("V/(?:s|ms|us|µs|μs)")
+    .transform((value) => {
+      if (typeof value === "number") return value
+      const [volts, unit] = value.split("V/")
+      return (
+        Number(volts) * (unit === "ms" ? 1e3 : unit && unit !== "s" ? 1e6 : 1)
+      )
+    })
+    .pipe(positive)
+    .optional(),
+  minPrechargeResistance: scalar("[mkM]?(?:ohm|Ω)")
+    .pipe(resistance)
+    .pipe(positive)
+    .optional(),
   nominalTraceWidth: distance.optional(),
   minTraceClearance: distance
     .pipe(z.number().finite().nonnegative())

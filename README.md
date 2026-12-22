@@ -1532,8 +1532,14 @@ export interface NetProps {
   highlightColor?: string;
   isPowerNet?: boolean;
   isGroundNet?: boolean;
-  /** Optional inrush budget. For a load switch, put the shared budget on its input net. */
-  startup?: NetStartup;
+  /** Operating voltage in V, e.g. "9V". Inrush checks assume charging from 0 V. */
+  nominalVoltage?: number | string;
+  /** Maximum current for charging capacitors after other loads, in A. Zero means none available. */
+  maxChargingCurrent?: number | string;
+  /** Maximum voltage rise rate on this net in V/s, e.g. "0.5V/ms". */
+  maxSlewRate?: number | string;
+  /** Minimum series resistance in ohms throughout charging, with no bypass. */
+  minPrechargeResistance?: number | string;
   nominalTraceWidth?: Distance;
   // Minimum edge-to-edge clearance from a trace to a different net's trace,
   // pad, or via copper on a shared layer. Numbers are mm. Use the largest

@@ -4163,6 +4163,7 @@ export const mountedboardProps = subcircuitGroupProps.extend({
 ### net
 
 ```typescript
+/** Configuration for a named electrical net. */
 export interface NetProps {
   name: string
   connectsTo?: string | string[]
@@ -4170,12 +4171,15 @@ export interface NetProps {
   highlightColor?: string
   isPowerNet?: boolean
   isGroundNet?: boolean
+  nominalVoltage?: number | string
+  maxChargingCurrent?: number | string
   nominalTraceWidth?: Distance
   // Minimum edge-to-edge clearance from a trace to a different net's trace,
   // pad, or via copper on a shared layer. Numbers are mm. Use the largest
   // applicable existing minimum or requirement from either net.
   minTraceClearance?: Distance
 }
+/** Parse net constraints into SI units and leave unspecified limits absent. */
 export const netProps = z.object({
   name: z.string(),
   connectsTo: z.string().or(z.array(z.string())).optional(),
@@ -4183,6 +4187,14 @@ export const netProps = z.object({
   highlightColor: z.string().optional(),
   isPowerNet: z.boolean().optional(),
   isGroundNet: z.boolean().optional(),
+  nominalVoltage: scalar("[munµμk]?V")
+    .pipe(voltage)
+    .pipe(z.number().finite().positive())
+    .optional(),
+  maxChargingCurrent: scalar("[munµμk]?A")
+    .pipe(current)
+    .pipe(z.number().finite().nonnegative())
+    .optional(),
   nominalTraceWidth: distance.optional(),
   minTraceClearance: distance
     .pipe(z.number().finite().nonnegative())

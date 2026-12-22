@@ -1532,6 +1532,10 @@ export interface NetProps {
   highlightColor?: string;
   isPowerNet?: boolean;
   isGroundNet?: boolean;
+  /** Operating voltage in V, e.g. "9V". Inrush checks assume charging from 0 V. */
+  nominalVoltage?: number | string;
+  /** Maximum current for charging capacitors after other loads, in A. Zero means none available. */
+  maxChargingCurrent?: number | string;
   nominalTraceWidth?: Distance;
   // Minimum edge-to-edge clearance from a trace to a different net's trace,
   // pad, or via copper on a shared layer. Numbers are mm. Use the largest

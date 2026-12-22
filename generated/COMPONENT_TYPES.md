@@ -4173,7 +4173,6 @@ export interface NetProps {
   isGroundNet?: boolean
   nominalVoltage?: number | string
   maxChargingCurrent?: number | string
-  maxSlewRate?: number | string
   minPrechargeResistance?: number | string
   nominalTraceWidth?: Distance
   // Minimum edge-to-edge clearance from a trace to a different net's trace,
@@ -4193,16 +4192,6 @@ export const netProps = z.object({
   maxChargingCurrent: scalar("[munµμk]?A")
     .pipe(current)
     .pipe(z.number().finite().nonnegative())
-    .optional(),
-  maxSlewRate: scalar("V/(?:s|ms|us|µs|μs)")
-    .transform((value) => {
-      if (typeof value === "number") return value
-      const [volts, unit] = value.split("V/")
-      return (
-        Number(volts) * (unit === "ms" ? 1e3 : unit && unit !== "s" ? 1e6 : 1)
-      )
-    })
-    .pipe(positive)
     .optional(),
   minPrechargeResistance: scalar("[mkM]?(?:ohm|Ω)")
     .pipe(resistance)

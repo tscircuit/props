@@ -37,8 +37,6 @@ export interface NetProps {
   nominalVoltage?: number | string
   /** Maximum current for charging capacitors after other loads, in A. Zero means none available. */
   maxChargingCurrent?: number | string
-  /** Maximum voltage rise rate on this net in V/s, e.g. "0.5V/ms". */
-  maxSlewRate?: number | string
   /** Minimum series resistance in ohms throughout charging, with no bypass. */
   minPrechargeResistance?: number | string
   nominalTraceWidth?: Distance
@@ -60,16 +58,6 @@ export const netProps = z.object({
   maxChargingCurrent: scalar("[munµμk]?A")
     .pipe(current)
     .pipe(z.number().finite().nonnegative())
-    .optional(),
-  maxSlewRate: scalar("V/(?:s|ms|us|µs|μs)")
-    .transform((value) => {
-      if (typeof value === "number") return value
-      const [volts, unit] = value.split("V/")
-      return (
-        Number(volts) * (unit === "ms" ? 1e3 : unit && unit !== "s" ? 1e6 : 1)
-      )
-    })
-    .pipe(positive)
     .optional(),
   minPrechargeResistance: scalar("[mkM]?(?:ohm|Ω)")
     .pipe(resistance)

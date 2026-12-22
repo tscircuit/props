@@ -20,18 +20,16 @@ test("net voltage and charging limits normalize independently to SI units", () =
       name: "VMOTOR",
       nominalVoltage: "9000mV",
       maxChargingCurrent: "500mA",
-      maxSlewRate: "0.5V/ms",
       minPrechargeResistance: "15Ω",
     }),
   ).toEqual({
     name: "VMOTOR",
     nominalVoltage: 9,
     maxChargingCurrent: 0.5,
-    maxSlewRate: 500,
     minPrechargeResistance: 15,
   })
 })
-test("voltage, current and ramp limits reject invalid values and units", () => {
+test("voltage, current and resistance limits reject invalid values and units", () => {
   for (const bad of [
     { nominalVoltage: 0 },
     { nominalVoltage: "foo" },
@@ -39,8 +37,6 @@ test("voltage, current and ramp limits reject invalid values and units", () => {
     { maxChargingCurrent: "3V" },
     { maxChargingCurrent: -1 },
     { maxChargingCurrent: Infinity },
-    { maxSlewRate: "5ms" },
-    { maxSlewRate: "-2V/s" },
     { minPrechargeResistance: 0 },
   ]) {
     expect(() => netProps.parse({ name: "VIN", ...bad })).toThrow()

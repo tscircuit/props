@@ -2734,8 +2734,6 @@ export interface NetProps {
   nominalVoltage?: number | string
   /** Maximum current for charging capacitors after other loads, in A. Zero means none available. */
   maxChargingCurrent?: number | string
-  /** Maximum voltage rise rate on this net in V/s, e.g. "0.5V/ms". */
-  maxSlewRate?: number | string
   /** Minimum series resistance in ohms throughout charging, with no bypass. */
   minPrechargeResistance?: number | string
   nominalTraceWidth?: Distance

@@ -169,6 +169,22 @@ const inferPlatedHoleShapeAndDefaults = (rawProps: unknown): unknown => {
 
 const distanceHiddenUndefined = z
   .custom<z.input<typeof distance>>()
+  .superRefine((val, ctx) => {
+    if (val === undefined) return
+    const parsed = distance.safeParse(val)
+    if (!parsed.success) {
+      for (const issue of parsed.error.issues) {
+        ctx.addIssue(issue)
+      }
+      return
+    }
+    if (!Number.isFinite(parsed.data)) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: "Expected a valid finite distance",
+      })
+    }
+  })
   .transform((a) => {
     if (a === undefined) return undefined
     return distance.parse(a)
@@ -275,6 +291,50 @@ const platedHolePropsByShape = z
       a.holeHeight ??= a.innerHeight
     }
     return a
+  })
+  .superRefine((a, ctx) => {
+    if (a.shape === "oval" || a.shape === "pill") {
+      if (a.holeWidth === undefined) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ["holeWidth"],
+          message: "holeWidth (or deprecated innerWidth) is required",
+        })
+      }
+      if (a.holeHeight === undefined) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ["holeHeight"],
+          message: "holeHeight (or deprecated innerHeight) is required",
+        })
+      }
+    } else if (a.shape === "hole_with_polygon_pad") {
+      if (a.holeShape === "circle") {
+        if (a.holeDiameter === undefined) {
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            path: ["holeDiameter"],
+            message:
+              'holeDiameter is required when holeShape is "circle" for hole_with_polygon_pad',
+          })
+        }
+      } else {
+        if (a.holeWidth === undefined) {
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            path: ["holeWidth"],
+            message: `holeWidth is required when holeShape is "${a.holeShape}" for hole_with_polygon_pad`,
+          })
+        }
+        if (a.holeHeight === undefined) {
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            path: ["holeHeight"],
+            message: `holeHeight is required when holeShape is "${a.holeShape}" for hole_with_polygon_pad`,
+          })
+        }
+      }
+    }
   })
 
 export const platedHoleProps = z.preprocess(

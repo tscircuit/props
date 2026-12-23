@@ -3068,6 +3068,12 @@ export interface PlatformConfig {
 
   defaultSpiceEngine?: AutocompleteString<"spicey" | "ngspice">;
 
+  /** Engine name used when an FDM plate omits slicerEngine. No built-in default. */
+  defaultSlicerEngine?: SlicerEngineName;
+
+  /** Host adapters by name. Projects can select an engine but cannot supply code. */
+  slicerEngineMap?: Record<string, SlicerEngine>;
+
   unitPreference?: "mm" | "in" | "mil";
 
   pcbDisabled?: boolean;
@@ -3136,6 +3142,7 @@ export interface ProjectConfig extends Pick<
   | "includeBoardFiles"
   | "snapshotsDir"
   | "defaultSpiceEngine"
+  | "defaultSlicerEngine"
   | "pcbDisabled"
   | "schematicDisabled"
   | "analogSimulationDisabled"

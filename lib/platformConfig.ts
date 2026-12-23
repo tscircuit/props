@@ -5,6 +5,11 @@ import type { AutocompleteString } from "./common/autocomplete"
 import { type CadModelProp, cadModelProp } from "./common/cadModel"
 import { type PcbStyle, pcbStyle } from "./common/pcbStyle"
 import { url } from "./common/url"
+import { slicerEngine, type SlicerEngine } from "./manufacturing/fdm/engine"
+import {
+  slicerEngineName,
+  type SlicerEngineName,
+} from "./manufacturing/fdm/settings"
 import {
   type AutorouterProp,
   type PartsEngine,
@@ -137,6 +142,12 @@ export interface PlatformConfig {
   snapshotsDir?: string
 
   defaultSpiceEngine?: AutocompleteString<"spicey" | "ngspice">
+
+  /** Engine name used when an FDM plate omits slicerEngine. No built-in default. */
+  defaultSlicerEngine?: SlicerEngineName
+
+  /** Host adapters by name. Projects can select an engine but cannot supply code. */
+  slicerEngineMap?: Record<string, SlicerEngine>
 
   unitPreference?: "mm" | "in" | "mil"
 
@@ -333,6 +344,16 @@ export const platformConfig = z.object({
     )
     .optional(),
   defaultSpiceEngine: defaultSpiceEngine.optional(),
+  defaultSlicerEngine: slicerEngineName.optional(),
+  slicerEngineMap: z
+    .record(
+      z
+        .string()
+        .min(1)
+        .refine((name) => name === name.trim()),
+      slicerEngine,
+    )
+    .optional(),
   unitPreference: z.enum(["mm", "in", "mil"]).optional(),
   localCacheEngine: localCacheEngine.optional(),
   useCloudAutorouter: z.boolean().optional(),

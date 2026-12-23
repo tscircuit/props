@@ -13,6 +13,7 @@ export interface ProjectConfig
     | "includeBoardFiles"
     | "snapshotsDir"
     | "defaultSpiceEngine"
+    | "defaultSlicerEngine"
     | "pcbDisabled"
     | "schematicDisabled"
     | "analogSimulationDisabled"
@@ -29,6 +30,7 @@ export const projectConfig = platformConfigObject.pick({
   includeBoardFiles: true,
   snapshotsDir: true,
   defaultSpiceEngine: true,
+  defaultSlicerEngine: true,
   pcbDisabled: true,
   schematicDisabled: true,
   analogSimulationDisabled: true,

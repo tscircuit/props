@@ -2782,6 +2782,34 @@ export interface OvalPlatedHoleProps extends Omit<PcbLayoutProps, "layer"> {
 }
 
 
+export interface PackagingBoxProps {
+  name: string
+  /** Inside X dimension, in mm or a distance string. */
+  innerWidth: Distance
+  /** Inside Y dimension. */
+  innerHeight: Distance
+  /** Inside Z dimension along which foam layers stack. */
+  innerDepth: Distance
+  /** Gap at each of the four side walls. Defaults to 0 mm. */
+  sideClearance?: Distance
+  /** Total allowance for closure along Z. Defaults to 0 mm. */
+  lidClearance?: Distance
+  children: ElementChildren
+}
+
+
+export interface PackagingFoamLayerProps {
+  /** Stable name for selectors such as ".mailer > .foam > .lower". */
+  name: string
+  /** Layer thickness along the closed carton's Z axis, in mm or a distance string. */
+  thickness: Distance
+  /** Pocket opening in the packed pose. Opposing openings share one layout.
+   * Use "none" for an uncut pad. The print orientation is independent.
+   */
+  pocketFace: "top" | "bottom" | "none"
+}
+
+
 export interface PanelProps
   extends Omit<BaseGroupProps, "height" | "layoutMode" | "width"> {
   width?: Distance
@@ -3519,6 +3547,12 @@ export interface PlatformConfig {
 
   defaultSpiceEngine?: AutocompleteString<"spicey" | "ngspice">
 
+  /** Engine name used when an FDM plate omits slicerEngine. No built-in default. */
+  defaultSlicerEngine?: SlicerEngineName
+
+  /** Host adapters by name. Projects can select an engine but cannot supply code. */
+  slicerEngineMap?: Record<string, SlicerEngine>
+
   unitPreference?: "mm" | "in" | "mil"
 
   pcbDisabled?: boolean
@@ -3672,6 +3706,21 @@ export interface ResistorProps<PinLabel extends string = string>
   schOrientation?: SchematicOrientation
   schSize?: SchematicSymbolSize
   connections?: Connections<ResistorPinLabels>
+}
+
+
+export interface ResolvedFdmPlate {
+  name: string
+  profile: ManufacturingFdmProfile
+  parts: Array<
+    FdmSettings & {
+      partRef: string
+      /** Keep separate bodies for filament assignments. Omission uses the plate filament. */
+      meshes: Array<{ stl: Uint8Array; filament?: string }>
+      /** Non-printing volumes with their own local setting overrides. */
+      modifiers: Array<FdmSettings & { regionRef: string; stl: Uint8Array }>
+    }
+  >
 }
 
 
@@ -4030,6 +4079,30 @@ export interface SimulationEyeDiagramProps {
 export interface SimulationIbisModelProps extends IbisModelDefinition {
   /** Selector for exactly one source component in this subcircuit. */
   componentRef: string
+}
+
+
+export interface SlicerEngine {
+  version: string
+  capabilities: {
+    belt: boolean
+    modifierVolumes: boolean
+    multiMaterial: boolean
+  }
+  slice: (
+    plate: ResolvedFdmPlate,
+    options?: { signal?: AbortSignal },
+  ) => Promise<SlicerResult>
+}
+
+
+export interface SlicerResult {
+  artifacts: Array<{
+    kind: "project-3mf" | "sliced-3mf" | "gcode"
+    bytes: Uint8Array
+  }>
+  estimate?: { seconds: number; grams: number }
+  warnings: string[]
 }
 
 

@@ -20,6 +20,14 @@ const baseTraceProps = z.object({
   displayName: z.string().optional(),
   thickness: distance.optional(),
   width: distance.optional().describe("Alias for trace thickness"),
+  // Omission adds no constraint. The strictest board, net, or trace
+  // requirement on either side of the gap takes precedence.
+  minTraceClearance: distance
+    .pipe(z.number().finite().nonnegative())
+    .optional()
+    .describe(
+      "Minimum edge-to-edge gap to another net's trace, pad, or via copper on a shared layer. Accepts a number in mm or a distance string.",
+    ),
   schematicRouteHints: z.array(point).optional(),
   pcbRouteHints: z.array(route_hint_point).optional(),
   pcbTeardrops: z.boolean().optional().describe("Enable PCB trace teardrops."),

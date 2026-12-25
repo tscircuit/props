@@ -27,6 +27,30 @@ test("accepts nullable routingPhaseIndex on trace", () => {
   expect(parsed.routingPhaseIndex).toBeNull()
 })
 
+test("parses minTraceClearance in millimeters for all trace forms", () => {
+  const traces: TraceProps[] = [
+    { from: "A", to: "B", minTraceClearance: "10mil" },
+    { start: "A", end: "B", minTraceClearance: "0.254mm" },
+    { path: ["A", "B", "C"], minTraceClearance: 0.254 },
+  ]
+  for (const trace of traces) {
+    expect(traceProps.parse(trace).minTraceClearance).toBeCloseTo(0.254)
+  }
+})
+
+test("distinguishes omitted, zero, and invalid trace clearances", () => {
+  const trace = { from: "A", to: "B" }
+  expect(traceProps.parse(trace).minTraceClearance).toBeUndefined()
+  expect(
+    traceProps.parse({ ...trace, minTraceClearance: 0 }).minTraceClearance,
+  ).toBe(0)
+  const invalid = [-0.1, "-0.1mm", Infinity, NaN, "invalid", null]
+  for (const minTraceClearance of invalid) {
+    const result = traceProps.safeParse({ ...trace, minTraceClearance })
+    expect(result.success).toBe(false)
+  }
+})
+
 test("accepts pin selector strings within pcbPath", () => {
   const raw: TraceProps = {
     from: "U1.1",

@@ -13,14 +13,39 @@ test("should parse schOrientation for resistor", () => {
 })
 
 test("should parse tolerance percentage for resistor", () => {
-  const raw: ResistorProps = {
-    name: "R2",
-    resistance: 2200,
-    tolerance: "5%",
-  }
+  for (const tolerance of [0.05, "0.05", "5%", "5% ", " 5 % ", "5e-2"]) {
+    const raw: ResistorProps = {
+      name: "R2",
+      resistance: 2200,
+      tolerance,
+    }
 
-  const parsed = resistorProps.parse(raw)
-  expect(parsed.tolerance).toBeCloseTo(0.05)
+    const parsed = resistorProps.parse(raw)
+    expect(parsed.tolerance).toBeCloseTo(0.05)
+  }
+})
+
+test("should reject malformed and out-of-range resistor tolerances", () => {
+  for (const tolerance of [
+    "5%%",
+    "0.05 ohms",
+    "0.1.2",
+    "5% extra",
+    "-5%",
+    "101%",
+    "",
+    -0.05,
+    1.01,
+    Number.NaN,
+    Number.POSITIVE_INFINITY,
+  ]) {
+    const result = resistorProps.safeParse({
+      name: "R2",
+      resistance: 2200,
+      tolerance,
+    })
+    expect(result.success).toBe(false)
+  }
 })
 
 test("should parse resistance strings to numbers", () => {

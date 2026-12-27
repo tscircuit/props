@@ -15,19 +15,18 @@ import { expectTypesMatch } from "lib/typecheck"
 
 /** @deprecated use battery_capacity from circuit-json when circuit-json is updated */
 const capacity = z
-  .number()
-  .or(z.string().endsWith("mAh"))
-  .transform((v) => {
-    if (typeof v === "string") {
-      const valString = v.replace("mAh", "")
-      const num = Number.parseFloat(valString)
-      if (Number.isNaN(num)) {
-        throw new Error("Invalid capacity")
-      }
-      return num
-    }
-    return v
-  })
+  .union([
+    z.number(),
+    z
+      .string()
+      .trim()
+      .regex(
+        /^(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?\s*mAh$/,
+        'Expected battery capacity in mAh, e.g. 2500 or "2500mAh"',
+      )
+      .transform((value) => Number(value.slice(0, -3))),
+  ])
+  .pipe(z.number().finite().positive("Battery capacity must be positive"))
   .describe("Battery capacity in mAh")
 
 export const batteryPins = lrPolarPins

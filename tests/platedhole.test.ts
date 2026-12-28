@@ -161,3 +161,107 @@ test("should infer pill_hole_with_rect_pad when rect pad props are provided", ()
     expect(parsed.rectPadHeight).toBe(4)
   }
 })
+
+test("should reject oval and pill plated holes missing hole dimensions", () => {
+  for (const shape of ["oval", "pill"] as const) {
+    const missingBoth = platedHoleProps.safeParse({
+      shape,
+      outerWidth: "2.3mm",
+      outerHeight: "3mm",
+    })
+    expect(missingBoth.success).toBe(false)
+    if (!missingBoth.success) {
+      const paths = missingBoth.error.issues.map((issue) =>
+        issue.path.join("."),
+      )
+      expect(paths).toContain("holeWidth")
+      expect(paths).toContain("holeHeight")
+    }
+
+    const missingHeight = platedHoleProps.safeParse({
+      shape,
+      outerWidth: "2.3mm",
+      outerHeight: "3mm",
+      holeWidth: "1.3mm",
+    })
+    expect(missingHeight.success).toBe(false)
+    if (!missingHeight.success) {
+      expect(missingHeight.error.issues[0]?.path).toEqual(["holeHeight"])
+    }
+  }
+})
+
+test("should return safeParse failure instead of throwing on invalid oval/pill hole dimensions", () => {
+  const invalidString = platedHoleProps.safeParse({
+    shape: "oval",
+    outerWidth: "2.3mm",
+    outerHeight: "3mm",
+    holeWidth: "not-a-length",
+    holeHeight: "1.5mm",
+  })
+  expect(invalidString.success).toBe(false)
+  if (!invalidString.success) {
+    expect(invalidString.error.issues[0]?.path).toEqual(["holeWidth"])
+  }
+
+  const invalidType = platedHoleProps.safeParse({
+    shape: "pill",
+    outerWidth: "2.3mm",
+    outerHeight: "3mm",
+    holeWidth: {} as any,
+    holeHeight: "1.5mm",
+  })
+  expect(invalidType.success).toBe(false)
+  if (!invalidType.success) {
+    expect(invalidType.error.issues[0]?.path).toEqual(["holeWidth"])
+  }
+})
+
+test("should require matching hole dimensions for hole_with_polygon_pad", () => {
+  const padOutline = [
+    { x: -1, y: -1 },
+    { x: 1, y: -1 },
+    { x: 1, y: 1 },
+    { x: -1, y: 1 },
+  ]
+
+  const missingCircleDiameter = platedHoleProps.safeParse({
+    shape: "hole_with_polygon_pad",
+    holeShape: "circle",
+    padOutline,
+    holeOffsetX: 0,
+    holeOffsetY: 0,
+  })
+  expect(missingCircleDiameter.success).toBe(false)
+  if (!missingCircleDiameter.success) {
+    expect(missingCircleDiameter.error.issues[0]?.path).toEqual([
+      "holeDiameter",
+    ])
+  }
+
+  const validCircle = platedHoleProps.safeParse({
+    shape: "hole_with_polygon_pad",
+    holeShape: "circle",
+    holeDiameter: "1mm",
+    padOutline,
+    holeOffsetX: 0,
+    holeOffsetY: 0,
+  })
+  expect(validCircle.success).toBe(true)
+
+  const missingPillDims = platedHoleProps.safeParse({
+    shape: "hole_with_polygon_pad",
+    holeShape: "pill",
+    padOutline,
+    holeOffsetX: 0,
+    holeOffsetY: 0,
+  })
+  expect(missingPillDims.success).toBe(false)
+  if (!missingPillDims.success) {
+    const paths = missingPillDims.error.issues.map((issue) =>
+      issue.path.join("."),
+    )
+    expect(paths).toContain("holeWidth")
+    expect(paths).toContain("holeHeight")
+  }
+})

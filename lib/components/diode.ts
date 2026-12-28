@@ -100,12 +100,25 @@ export const diodeProps = commonComponentProps
       tvs: false,
     }
 
-    if (data.standard) result.standard = true
-    else if (data.schottky) result.schottky = true
-    else if (data.zener) result.zener = true
-    else if (data.photo) result.photo = true
-    else if (data.tvs) result.tvs = true
-    else {
+    if (data.standard) {
+      result.standard = true
+      result.variant = "standard"
+    } else if (data.schottky) {
+      result.schottky = true
+      result.variant = "schottky"
+    } else if (data.zener) {
+      result.zener = true
+      result.variant = "zener"
+    } else if (data.avalanche) {
+      result.avalanche = true
+      result.variant = "avalanche"
+    } else if (data.photo) {
+      result.photo = true
+      result.variant = "photo"
+    } else if (data.tvs) {
+      result.tvs = true
+      result.variant = "tvs"
+    } else {
       switch (data.variant) {
         case "standard":
           result.standard = true

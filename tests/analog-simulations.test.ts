@@ -59,6 +59,19 @@ test("analog DC analyses parse operating-point and sweep props", () => {
       sweepStep: -1,
     }),
   ).toThrow("sweepStep must move from sweepStart toward sweepStop")
+  for (const invalid of [
+    { sweepStart: Number.NEGATIVE_INFINITY, sweepStop: 5, sweepStep: 1 },
+    { sweepStart: 0, sweepStop: Number.POSITIVE_INFINITY, sweepStep: 1 },
+    { sweepStart: 0, sweepStop: 5, sweepStep: Number.POSITIVE_INFINITY },
+    { sweepStart: 5, sweepStop: 0, sweepStep: Number.NEGATIVE_INFINITY },
+  ]) {
+    expect(() =>
+      analogDcSweepSimulationProps.parse({
+        sweepSource: ".V1",
+        ...invalid,
+      }),
+    ).toThrow()
+  }
 })
 
 test("analog AC sweep enforces sweep-specific sample settings", () => {

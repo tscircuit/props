@@ -27,6 +27,12 @@ test("breakout rejects a negative fanout margin", () => {
   )
 })
 
+test("breakout rejects a non-finite fanout margin", () => {
+  expect(() =>
+    breakoutProps.parse({ fanoutMargin: Number.POSITIVE_INFINITY }),
+  ).toThrow()
+})
+
 test("breakout and fanout elements default to the fanout autorouter", () => {
   expect(breakoutProps.parse({}).autorouter).toBe("fanout")
   expect(

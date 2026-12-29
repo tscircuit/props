@@ -121,6 +121,28 @@ test("should parse cutout edge-positioned coordinates", () => {
   expect(parsed.pcbBottomEdgeY).toBe(-3)
 })
 
+test("should parse pcbRotation on RectCutoutProps", () => {
+  const rawProps: RectCutoutProps = {
+    shape: "rect",
+    width: 5,
+    height: 2,
+    pcbRotation: "45deg",
+  }
+
+  const parsed = rectCutoutProps.parse(rawProps)
+  expect(parsed.pcbRotation).toBe(45)
+
+  const parsedUnion = cutoutProps.parse({
+    shape: "rect",
+    width: 5,
+    height: 2,
+    pcbRotation: 90,
+  })
+  if (parsedUnion.shape === "rect") {
+    expect(parsedUnion.pcbRotation).toBe(90)
+  }
+})
+
 test("type inference for CutoutProps", () => {
   const rect: CutoutProps = {
     shape: "rect",

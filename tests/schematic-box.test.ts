@@ -88,3 +88,18 @@ test("should fail if both width/height and overlay are provided", () => {
   }
   expect(() => schematicBoxProps.parse(raw)).toThrow()
 })
+
+test("should fail if only width or only height is provided with overlay", () => {
+  expect(() =>
+    schematicBoxProps.parse({
+      width: 10,
+      overlay: ["custom"],
+    }),
+  ).toThrow()
+  expect(() =>
+    schematicBoxProps.parse({
+      height: 10,
+      overlay: ["custom"],
+    }),
+  ).toThrow()
+})

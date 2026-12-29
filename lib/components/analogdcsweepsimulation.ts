@@ -18,7 +18,7 @@ export interface AnalogDcSweepSimulationProps
   sweepStep: number | string
 }
 
-const dcSweepQuantity = z.union([voltage, current])
+const dcSweepQuantity = z.union([voltage, current]).pipe(z.number().finite())
 
 export const analogDcSweepSimulationProps = z
   .object({

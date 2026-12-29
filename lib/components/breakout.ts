@@ -50,9 +50,12 @@ export interface BreakoutProps
   fanoutMargin?: Distance
 }
 
-const nonnegativeFanoutMargin = distance.refine((value) => value >= 0, {
-  message: "Fanout margin cannot be negative",
-})
+const nonnegativeFanoutMargin = distance.refine(
+  (value) => Number.isFinite(value) && value >= 0,
+  {
+    message: "Fanout margin cannot be negative",
+  },
+)
 
 export const breakoutProps = subcircuitGroupProps.extend({
   autorouter: autorouterProp.default("fanout"),

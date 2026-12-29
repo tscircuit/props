@@ -6,6 +6,7 @@ import {
   voltage,
 } from "circuit-json"
 import { expectTypesMatch } from "lib/typecheck"
+import { createFiniteQuantitySchema } from "lib/utility-types/finite-quantity"
 import { z } from "zod"
 
 interface AnalogSweepCoordinatesProps {
@@ -56,11 +57,31 @@ export interface AnalogCurrentSweepParameterProps
   currentSourceRef: string
 }
 
-const resistanceSweepQuantity = resistance.pipe(z.number())
-const capacitanceSweepQuantity = capacitance.pipe(z.number())
-const inductanceSweepQuantity = inductance.pipe(z.number())
-const voltageSweepQuantity = voltage.pipe(z.number())
-const currentSweepQuantity = current.pipe(z.number())
+const resistanceSweepQuantity = createFiniteQuantitySchema({
+  parser: resistance,
+  unitSuffixPattern: "(?:[Oo][Hh][Mm][Ss]?|\\u03a9|\\u2126)",
+  errorMessage: "Expected a finite resistance quantity",
+})
+const capacitanceSweepQuantity = createFiniteQuantitySchema({
+  parser: capacitance,
+  unitSuffixPattern: "[Ff]",
+  errorMessage: "Expected a finite capacitance quantity",
+})
+const inductanceSweepQuantity = createFiniteQuantitySchema({
+  parser: inductance,
+  unitSuffixPattern: "[Hh]",
+  errorMessage: "Expected a finite inductance quantity",
+})
+const voltageSweepQuantity = createFiniteQuantitySchema({
+  parser: voltage,
+  unitSuffixPattern: "[Vv]",
+  errorMessage: "Expected a finite voltage quantity",
+})
+const currentSweepQuantity = createFiniteQuantitySchema({
+  parser: current,
+  unitSuffixPattern: "[Aa]",
+  errorMessage: "Expected a finite current quantity",
+})
 
 const createAnalogSweepCoordinateProps = (
   sweepQuantity: z.ZodType<number, z.ZodTypeDef, number | string>,
@@ -76,7 +97,7 @@ export const analogResistanceSweepParameterProps = z
   .object({
     ...createAnalogSweepCoordinateProps(resistanceSweepQuantity),
     parameterType: z.literal("resistance"),
-    resistorRef: z.string().min(1),
+    resistorRef: z.string().trim().min(1),
   })
   .strict()
 
@@ -84,7 +105,7 @@ export const analogCapacitanceSweepParameterProps = z
   .object({
     ...createAnalogSweepCoordinateProps(capacitanceSweepQuantity),
     parameterType: z.literal("capacitance"),
-    capacitorRef: z.string().min(1),
+    capacitorRef: z.string().trim().min(1),
   })
   .strict()
 
@@ -92,7 +113,7 @@ export const analogInductanceSweepParameterProps = z
   .object({
     ...createAnalogSweepCoordinateProps(inductanceSweepQuantity),
     parameterType: z.literal("inductance"),
-    inductorRef: z.string().min(1),
+    inductorRef: z.string().trim().min(1),
   })
   .strict()
 
@@ -100,7 +121,7 @@ export const analogVoltageSweepParameterProps = z
   .object({
     ...createAnalogSweepCoordinateProps(voltageSweepQuantity),
     parameterType: z.literal("voltage"),
-    net: z.string().min(1),
+    net: z.string().trim().min(1),
   })
   .strict()
 
@@ -108,7 +129,7 @@ export const analogCurrentSweepParameterProps = z
   .object({
     ...createAnalogSweepCoordinateProps(currentSweepQuantity),
     parameterType: z.literal("current"),
-    currentSourceRef: z.string().min(1),
+    currentSourceRef: z.string().trim().min(1),
   })
   .strict()
 

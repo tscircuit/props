@@ -1,10 +1,17 @@
 import { frequency } from "circuit-json"
 import { expectTypesMatch } from "lib/typecheck"
+import { createFiniteQuantitySchema } from "lib/utility-types/finite-quantity"
 import { z } from "zod"
 import {
-  analogAnalysisSimulationBaseProps,
   type AnalogAnalysisSimulationBaseProps,
+  analogAnalysisSimulationBaseProps,
 } from "./analogsimulation"
+
+const finiteFrequency = createFiniteQuantitySchema({
+  parser: frequency,
+  unitSuffixPattern: "[Hh][Zz]",
+  errorMessage: "Expected a finite frequency quantity",
+})
 
 export interface AnalogAcSweepSimulationProps
   extends AnalogAnalysisSimulationBaseProps {
@@ -24,11 +31,11 @@ export const analogAcSweepSimulationProps = z
   .object({
     ...analogAnalysisSimulationBaseProps,
     sweepType: z.enum(["linear", "decade", "octave"]),
-    startFrequency: frequency.refine(
+    startFrequency: finiteFrequency.refine(
       (startFrequencyHz) => startFrequencyHz > 0,
       "startFrequency must be positive",
     ),
-    stopFrequency: frequency.refine(
+    stopFrequency: finiteFrequency.refine(
       (stopFrequencyHz) => stopFrequencyHz > 0,
       "stopFrequency must be positive",
     ),

@@ -4,8 +4,7 @@ import { point, type Point } from "lib/common/point"
 import { pcbLayoutProps, type PcbLayoutProps } from "lib/common/layout"
 import { expectTypesMatch } from "lib/typecheck"
 
-export interface RectCutoutProps
-  extends Omit<PcbLayoutProps, "layer" | "pcbRotation"> {
+export interface RectCutoutProps extends Omit<PcbLayoutProps, "layer"> {
   name?: string
   shape: "rect"
   width: Distance
@@ -15,7 +14,6 @@ export interface RectCutoutProps
 export const rectCutoutProps = pcbLayoutProps
   .omit({
     layer: true,
-    pcbRotation: true,
   })
   .extend({
     name: z.string().optional(),

@@ -20,9 +20,21 @@ const scalar = (unit: string) =>
           ),
         ),
     ])
-    .transform((v) =>
-      typeof v === "string" && Number.isFinite(Number(v)) ? Number(v) : v,
-    )
+    .transform((v, ctx) => {
+      if (typeof v !== "string") return v
+      const num = Number(v)
+      if (!Number.isNaN(num)) {
+        if (!Number.isFinite(num)) {
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            message: "Number must be finite",
+          })
+          return z.NEVER
+        }
+        return num
+      }
+      return v
+    })
 
 /** Configuration for a named electrical net. */
 export interface NetProps {

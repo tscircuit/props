@@ -32,9 +32,23 @@ test("net voltage and charging current reject invalid values and units", () => {
     { nominalVoltage: 0 },
     { nominalVoltage: "foo" },
     { nominalVoltage: "9A" },
+    { nominalVoltage: "1e309" },
+    { nominalVoltage: "9e308" },
+    { nominalVoltage: "1e400" },
+    { nominalVoltage: "1e1000" },
+    { nominalVoltage: "1e+309" },
+    { nominalVoltage: " 1e309 " },
+    { nominalVoltage: "1e309V" },
     { maxChargingCurrent: "3V" },
     { maxChargingCurrent: -1 },
     { maxChargingCurrent: Infinity },
+    { maxChargingCurrent: "1e309" },
+    { maxChargingCurrent: "9e308" },
+    { maxChargingCurrent: "1e400" },
+    { maxChargingCurrent: "1e1000" },
+    { maxChargingCurrent: "1e+309" },
+    { maxChargingCurrent: " 1e309 " },
+    { maxChargingCurrent: "1e309A" },
   ]) {
     expect(() => netProps.parse({ name: "VIN", ...bad })).toThrow()
   }

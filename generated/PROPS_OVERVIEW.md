@@ -4179,7 +4179,21 @@ export interface SupplierProps {
 
 
 export interface SwitchProps extends CommonComponentProps {
-  type?: "spst" | "spdt" | "dpst" | "dpdt"
+  type?: "spst" | "spdt" | "dpst" | "dpdt" | "rotary"
+  /**
+   * Shorthand for type="rotary", mirroring the spst/spdt/dpst/dpdt flags.
+   */
+  rotary?: boolean
+  /**
+   * Rotary switches only: number of poles (decks), one common pin per pole.
+   * Required when type="rotary"; must be a positive integer.
+   */
+  poles?: number
+  /**
+   * Rotary switches only: number of throw positions per pole. Required when
+   * type="rotary"; must be an integer of at least 2.
+   */
+  positions?: number
   pinLabels?: PinLabelsProp<SchematicPinLabel>
   /**
    * Pin names or aliases intentionally left unconnected. Accepts mutable or

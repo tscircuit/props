@@ -6084,7 +6084,10 @@ export const stampboardProps = boardProps.extend({
 
 ```typescript
 export interface SwitchProps extends CommonComponentProps {
-  type?: "spst" | "spdt" | "dpst" | "dpdt"
+  type?: "spst" | "spdt" | "dpst" | "dpdt" | "rotary"
+  rotary?: boolean
+  poles?: number
+  positions?: number
   pinLabels?: PinLabelsProp<SchematicPinLabel>
   noConnect?: readonly SchematicPinLabel[] | SchematicPinLabel[]
   isNormallyClosed?: boolean
@@ -6100,12 +6103,15 @@ export interface SwitchProps extends CommonComponentProps {
   connections?: Connections<string>
 }
 .extend({
-    type: z.enum(["spst", "spdt", "dpst", "dpdt"]).optional(),
+    type: z.enum(["spst", "spdt", "dpst", "dpdt", "rotary"]).optional(),
     isNormallyClosed: z.boolean().optional().default(false),
     spst: z.boolean().optional(),
     spdt: z.boolean().optional(),
     dpst: z.boolean().optional(),
     dpdt: z.boolean().optional(),
+    rotary: z.boolean().optional(),
+    poles: z.number().int().positive().optional(),
+    positions: z.number().int().min(2).optional(),
     pinLabels: pinLabelsProp.optional(),
     noConnect: noConnectProp.optional(),
     simSwitchFrequency: frequency.optional(),

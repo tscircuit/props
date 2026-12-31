@@ -16,7 +16,21 @@ import { expectTypesMatch } from "lib/typecheck"
 import { z } from "zod"
 
 export interface SwitchProps extends CommonComponentProps {
-  type?: "spst" | "spdt" | "dpst" | "dpdt"
+  type?: "spst" | "spdt" | "dpst" | "dpdt" | "rotary"
+  /**
+   * Shorthand for type="rotary", mirroring the spst/spdt/dpst/dpdt flags.
+   */
+  rotary?: boolean
+  /**
+   * Rotary switches only: number of poles (decks), one common pin per pole.
+   * Required when type="rotary"; must be a positive integer.
+   */
+  poles?: number
+  /**
+   * Rotary switches only: number of throw positions per pole. Required when
+   * type="rotary"; must be an integer of at least 2.
+   */
+  positions?: number
   pinLabels?: PinLabelsProp<SchematicPinLabel>
   /**
    * Pin names or aliases intentionally left unconnected. Accepts mutable or
@@ -40,12 +54,15 @@ export interface SwitchProps extends CommonComponentProps {
 
 export const switchProps = commonComponentProps
   .extend({
-    type: z.enum(["spst", "spdt", "dpst", "dpdt"]).optional(),
+    type: z.enum(["spst", "spdt", "dpst", "dpdt", "rotary"]).optional(),
     isNormallyClosed: z.boolean().optional().default(false),
     spst: z.boolean().optional(),
     spdt: z.boolean().optional(),
     dpst: z.boolean().optional(),
     dpdt: z.boolean().optional(),
+    rotary: z.boolean().optional(),
+    poles: z.number().int().positive().optional(),
+    positions: z.number().int().min(2).optional(),
     pinLabels: pinLabelsProp.optional(),
     noConnect: noConnectProp.optional(),
     simSwitchFrequency: frequency.optional(),
@@ -58,6 +75,46 @@ export const switchProps = commonComponentProps
       .pipe(z.record(z.string(), connectionTarget))
       .optional(),
   })
+  .superRefine((props, ctx) => {
+    const isRotary = props.type === "rotary" || props.rotary === true
+    if (isRotary) {
+      if (props.poles === undefined)
+        ctx.addIssue({
+          code: "custom",
+          message: "Rotary switches require an integer `poles` value",
+        })
+      if (props.positions === undefined)
+        ctx.addIssue({
+          code: "custom",
+          message: "Rotary switches require a `positions` value of at least 2",
+        })
+      const conflictingFlagCount = [
+        props.spst,
+        props.spdt,
+        props.dpst,
+        props.dpdt,
+      ].filter((flag) => flag === true).length
+      if (conflictingFlagCount > 0)
+        ctx.addIssue({
+          code: "custom",
+          message: "`rotary` cannot be combined with spst/spdt/dpst/dpdt flags",
+        })
+      if (
+        props.rotary === true &&
+        props.type !== undefined &&
+        props.type !== "rotary"
+      )
+        ctx.addIssue({
+          code: "custom",
+          message: `type="${props.type}" conflicts with rotary=true`,
+        })
+    } else if (props.poles !== undefined || props.positions !== undefined) {
+      ctx.addIssue({
+        code: "custom",
+        message: "`poles` and `positions` are only valid for rotary switches",
+      })
+    }
+  })
   .transform((props) => {
     const updatedProps: SwitchProps = { ...props }
 
@@ -69,6 +126,8 @@ export const switchProps = commonComponentProps
       updatedProps.type = "spdt"
     } else if (updatedProps.dpst) {
       updatedProps.type = "dpst"
+    } else if (updatedProps.rotary) {
+      updatedProps.type = "rotary"
     }
 
     switch (updatedProps.type) {
@@ -83,6 +142,9 @@ export const switchProps = commonComponentProps
         break
       case "dpdt":
         updatedProps.dpdt = true
+        break
+      case "rotary":
+        updatedProps.rotary = true
         break
     }
 

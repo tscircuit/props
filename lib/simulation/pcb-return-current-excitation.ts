@@ -39,17 +39,63 @@ export interface PcbReturnCurrentExcitationProps {
   returnSinkLayer?: LayerRefInput
 }
 
-const selector = z.string().trim()
+const positiveQuantity = (
+  unitPattern: string,
+  parser: typeof current | typeof resistance,
+  message: string,
+) => {
+  const pattern = new RegExp(
+    `^([+]?(?:[0-9]+(?:[.][0-9]*)?|[.][0-9]+)(?:[eE][+-]?[0-9]+)?)(?:\\s*(${unitPattern}))?$`,
+  )
+  return z.union([z.number(), z.string()]).transform((value, ctx): number => {
+    if (typeof value === "number") {
+      if (Number.isFinite(value) && value > 0) return value
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message })
+      return z.NEVER
+    }
+    const match = pattern.exec(value.trim())
+    if (!match) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message })
+      return z.NEVER
+    }
+    const [, rawNumber, unit] = match
+    const numericValue = Number(rawNumber)
+    if (!Number.isFinite(numericValue) || numericValue <= 0) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message })
+      return z.NEVER
+    }
+    if (!unit) return numericValue
+    const parsed = parser.safeParse(`${rawNumber}${unit}`)
+    if (parsed.success && Number.isFinite(parsed.data) && parsed.data > 0) {
+      return parsed.data
+    }
+    ctx.addIssue({ code: z.ZodIssueCode.custom, message })
+    return z.NEVER
+  })
+}
+
+const positiveCurrent = positiveQuantity(
+  "[fpnumµμkMG]?A",
+  current,
+  'Expected a finite positive current in amperes (e.g. 0.005 or "5mA")',
+)
+const positiveResistance = positiveQuantity(
+  "(?:[fpnumµμkMG]?(?:ohm|Ω)|[kMG])",
+  resistance,
+  'Expected a finite positive resistance in ohms (e.g. 50, "25ohm", or "1kΩ")',
+)
+
+const selector = z.string().trim().min(1)
 export const pcbReturnCurrentExcitationProps = z.object({
   name: z.string().trim().optional(),
   source: selector,
   load: selector,
   ground: selector,
-  current,
+  current: positiveCurrent,
   returnSource: selector,
   returnSink: selector,
-  sourceResistance: resistance,
-  loadResistance: resistance,
+  sourceResistance: positiveResistance,
+  loadResistance: positiveResistance,
   trace: selector.optional(),
   returnSourceLayer: layer_ref.optional(),
   returnSinkLayer: layer_ref.optional(),

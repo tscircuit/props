@@ -1,9 +1,13 @@
 import { ms } from "circuit-json"
 import { z } from "zod"
 
-/** A plain decimal number, so `Number`'s hex, blank and `Infinity` quirks are rejected. */
-const decimal = (text: string) =>
-  Number.parseFloat(text) === Number(text) ? Number(text) : Number.NaN
+const decimalPattern = /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/
+
+/** A plain decimal number, so `Number`'s hex, binary, octal, blank and `Infinity` quirks are rejected. */
+const decimal = (text: string) => {
+  const trimmed = text.trim()
+  return decimalPattern.test(trimmed) ? Number(trimmed) : Number.NaN
+}
 
 /** Parses a number, or a string with one of `units` as its suffix, scaled by that unit. */
 const quantity = (units: Record<string, number>, message: string) => {

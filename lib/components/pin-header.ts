@@ -143,10 +143,12 @@ export interface PinHeaderProps extends CommonComponentProps {
   schHeight?: number | string
 }
 
+const positiveDistance = distance.pipe(z.number().positive().finite())
+
 export const pinHeaderProps = commonComponentProps
   .extend({
-    pinCount: z.number(),
-    pitch: distance.optional(),
+    pinCount: z.number().int().positive(),
+    pitch: positiveDistance.optional(),
     schFacingDirection: z.enum(["up", "down", "left", "right"]).optional(),
     gender: z.enum(["male", "female"]).optional().default("male"),
     showSilkscreenPinLabels: z.boolean().optional(),
@@ -154,8 +156,8 @@ export const pinHeaderProps = commonComponentProps
     doubleRow: z.boolean().optional(),
     rightAngle: z.boolean().optional(),
     pcbOrientation: pcbOrientationProp.optional(),
-    holeDiameter: distance.optional(),
-    platedDiameter: distance.optional(),
+    holeDiameter: positiveDistance.optional(),
+    platedDiameter: positiveDistance.optional(),
     pinLabels: z
       .record(z.string(), schematicPinLabel)
       .or(z.array(schematicPinLabel))
@@ -182,6 +184,17 @@ export const pinHeaderProps = commonComponentProps
         code: z.ZodIssueCode.custom,
         message:
           "connectsFromAbove and connectsFromBelow are opposites; set at most one",
+      })
+    }
+    if (
+      props.holeDiameter !== undefined &&
+      props.platedDiameter !== undefined &&
+      props.holeDiameter > props.platedDiameter
+    ) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["holeDiameter"],
+        message: "holeDiameter cannot exceed platedDiameter",
       })
     }
   })

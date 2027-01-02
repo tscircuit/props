@@ -136,3 +136,51 @@ test("should snapshot schematic props for pin header", () => {
     }
   `)
 })
+
+test("rejects non-positive, fractional, and non-finite pinCount", () => {
+  for (const pinCount of [0, -2, 2.5, Number.POSITIVE_INFINITY, Number.NaN]) {
+    expect(pinHeaderProps.safeParse({ name: "J1", pinCount }).success).toBe(
+      false,
+    )
+  }
+})
+
+test("rejects non-positive or non-finite pitch, holeDiameter, and platedDiameter", () => {
+  for (const field of ["pitch", "holeDiameter", "platedDiameter"] as const) {
+    for (const invalid of [0, -1, "0mm", "-2.54mm", Number.POSITIVE_INFINITY]) {
+      expect(
+        pinHeaderProps.safeParse({ name: "J1", pinCount: 4, [field]: invalid })
+          .success,
+      ).toBe(false)
+    }
+  }
+})
+
+test("rejects holeDiameter greater than platedDiameter and allows equal or smaller holeDiameter", () => {
+  expect(
+    pinHeaderProps.safeParse({
+      name: "J1",
+      pinCount: 4,
+      holeDiameter: "1.2mm",
+      platedDiameter: "1.0mm",
+    }).success,
+  ).toBe(false)
+
+  const equalParsed = pinHeaderProps.parse({
+    name: "J1",
+    pinCount: 4,
+    holeDiameter: "1.0mm",
+    platedDiameter: "1.0mm",
+  })
+  expect(equalParsed.holeDiameter).toBe(1)
+  expect(equalParsed.platedDiameter).toBe(1)
+
+  const smallerParsed = pinHeaderProps.parse({
+    name: "J1",
+    pinCount: 4,
+    holeDiameter: "0.9mm",
+    platedDiameter: "1.5mm",
+  })
+  expect(smallerParsed.holeDiameter).toBe(0.9)
+  expect(smallerParsed.platedDiameter).toBe(1.5)
+})
